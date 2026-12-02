@@ -34,7 +34,8 @@ setInterval(() => {
       let dateStr = ev.date;
       if (ev.date instanceof Date) {
         dateStr = `${ev.date.getFullYear()}-${String(ev.date.getMonth() + 1).padStart(2, '0')}-${String(ev.date.getDate()).padStart(2, '0')}`;
-      } else if (typeof ev.date === 'string' && ev.date.includes('T')) {
+      } 
+      else if (typeof ev.date === 'string' && ev.date.includes('T')) {
         dateStr = ev.date.split('T')[0];
       }
       const startTime = new Date(`${dateStr}T${startStr}:00`).getTime();
@@ -67,10 +68,10 @@ app.get('/api/events', (req, res) => {
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status = 'attended'), JSON_ARRAY()) AS attended_by,
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status = 'pending'), JSON_ARRAY()) AS pending_attendance,
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status = 'rejected'), JSON_ARRAY()) AS rejected_by
-    FROM events e
-  `;
+    FROM events e`;
   db.query(sql, (err, results) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
+    if (err) return res.status(500).json({ error:
+       'Database error' });
     const safeParse = (data) => {
       if (!data) return [];
       if (Array.isArray(data)) return data;
@@ -119,7 +120,7 @@ app.get('/api/events/:id', (req, res) => {
   });
 });
 
-// 🔥 2. CREATE NEW EVENT
+//  2. CREATE NEW EVENT
 app.post('/api/events', (req, res) => {
   const { title, date, time, venue, description, status, category, capacity, created_by } = req.body;
   const creatorId = created_by || 1; 
@@ -129,7 +130,7 @@ app.post('/api/events', (req, res) => {
   });
 });
 
-// 🔥 3. UPDATE EVENT
+// 3. UPDATE EVENT
 app.put('/api/events/:id', (req, res) => {
   const { id } = req.params;
   const { title, date, time, venue, description, status, category, capacity } = req.body;
@@ -148,26 +149,20 @@ app.patch('/api/events/:id', (req, res) => {
     db.query('UPDATE events SET status = ? WHERE id = ?', [status, id]);
   }
 
-  // Add Participant
+  // Add Participant (Triggers handle count & capacity)
   if (add_participant) {
     const numericId = String(add_participant).replace(/\D/g, ''); 
-    db.query('INSERT IGNORE INTO event_participants (event_id, user_id, attendance_status) VALUES (?, ?, "registered")', [id, numericId], () => {
-      // 🔥 FIX: Sirf naye events (ID > 8) ka count update hoga
-      if (Number(id) > 8) {
-        db.query('UPDATE events SET participants = (SELECT COUNT(*) FROM event_participants WHERE event_id = ? AND attendance_status != "rejected") WHERE id = ?', [id, id]);
+    db.query('INSERT IGNORE INTO event_participants (event_id, user_id, attendance_status) VALUES (?, ?, "registered")', [id, numericId], (err) => {
+      if (err && err.sqlState === '45000') {
+        console.log("Capacity block error:", err.sqlMessage);
       }
     });
   }
 
-  // Remove Participant
+  // Remove Participant (Triggers handle count)
   if (remove_participant) {
     const numericId = String(remove_participant).replace(/\D/g, '');
-    db.query('DELETE FROM event_participants WHERE event_id = ? AND user_id = ?', [id, numericId], () => {
-      // 🔥 FIX: Sirf naye events (ID > 8) ka count update hoga
-      if (Number(id) > 8) {
-        db.query('UPDATE events SET participants = (SELECT COUNT(*) FROM event_participants WHERE event_id = ? AND attendance_status != "rejected") WHERE id = ?', [id, id]);
-      }
-    });
+    db.query('DELETE FROM event_participants WHERE event_id = ? AND user_id = ?', [id, numericId]);
   }
 
   // Mark Attendance (Pending)

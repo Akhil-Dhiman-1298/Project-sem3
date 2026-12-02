@@ -719,3 +719,28 @@
         top: -20px;
     }
 }
+
+
+/* =========================================================
+   ANALYTICS — MOBILE RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .analytics-stats { grid-template-columns: repeat(2, 1fr); }
+  .analytics-charts { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .analytics-page { padding: 16px 14px; }
+  .analytics-header-row { flex-direction: column; align-items: stretch; }
+  .back-btn { align-self: flex-end; margin-top: 0; }
+  .analytics-header h2 { font-size: 22px; }
+  .analytics-stats { grid-template-columns: 1fr; gap: 10px; }
+  .analytic-card { padding: 14px; }
+  .analytic-icon-wrap { width: 40px; height: 40px; }
+  .analytic-value { font-size: 20px; }
+  .bar-vertical-chart { height: 180px; }
+  .bar-col-label { font-size: 9px; }
+  .bar-col-value { font-size: 11px; top: -20px; }
+  .bar-row { grid-template-columns: 70px 1fr 30px; gap: 8px; }
+}

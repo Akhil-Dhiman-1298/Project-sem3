@@ -5744,3 +5744,234 @@
   background: linear-gradient(135deg, #7c6bf5, #5b3df6) !important;
   color: #ffffff !important;
 }
+
+/* =========================================================
+   ClubPilot ADMIN – mobile layout
+   Place in src/Admin/ and import LAST in AdminDashboard.jsx:
+     import "./admin-mobile.css";
+   (!important is used because AdminDashboard.css repeats the
+    sidebar rules many times with high specificity.)
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+  .admin-layout {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-x: clip;
+  }
+
+  /* ---------- BOTTOM TAB BAR (the admin sidebar) ---------- */
+  .admin-layout > .sidebar {
+    position: fixed !important;
+    top: auto !important;
+    left: 0; right: 0; bottom: 0;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex-direction: row !important;
+    align-items: center;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important;
+    overflow: visible !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-top: 1px solid #eceaf5 !important;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    z-index: 100;
+  }
+  .admin-layout.dark > .sidebar {
+    background: #0f172a !important;
+    border-top-color: #1f2937 !important;
+    box-shadow: none;
+  }
+
+  .admin-layout > .sidebar .logo-box,
+  .admin-layout > .sidebar .divider { display: none !important; }
+
+  .admin-layout > .sidebar .sidebar-scroll-area {
+    flex: 1 !important;
+    flex-direction: row !important;
+    justify-content: space-around;
+    align-items: center;
+    gap: 2px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* icon on top, short label underneath (long names are replaced below) */
+  .admin-layout > .sidebar .nav-link {
+    flex: 1 1 0 !important;
+    min-width: 0;
+    width: auto !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 8px 2px !important;
+    font-size: 0 !important;          /* hides the long text */
+    white-space: nowrap;
+    border-radius: 12px;
+    transform: none !important;
+  }
+  .admin-layout > .sidebar .nav-link svg { width: 22px; height: 22px; }
+  .admin-layout > .sidebar .nav-link::after {
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .admin-layout > .sidebar .sidebar-scroll-area > a:nth-of-type(1)::after { content: "Overview"; }
+  .admin-layout > .sidebar .sidebar-scroll-area > a:nth-of-type(2)::after { content: "Events"; }
+  .admin-layout > .sidebar .sidebar-scroll-area > a:nth-of-type(3)::after { content: "Approvals"; }
+  .admin-layout > .sidebar .sidebar-scroll-area > a:nth-of-type(4)::after { content: "Docs"; }
+  .admin-layout > .sidebar .sidebar-scroll-area > a:nth-of-type(5)::after { content: "Workflow"; }
+  .admin-layout > .sidebar .sidebar-scroll-area > a:nth-of-type(6)::after { content: "Home"; }
+
+  /* profile avatar: sits in the top bar, left of the bell */
+  .admin-layout > .sidebar .sidebar-profile-card {
+    position: fixed;
+    top: 13px;
+    right: 62px;
+    z-index: 95;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  .admin-layout > .sidebar .spc-info { display: none; }
+  .admin-layout > .sidebar .spc-avatar { width: 34px; height: 34px; font-size: 14px; }
+
+  /* ---------- TOP BAR ---------- */
+  .admin-layout > .admin-main { width: 100%; }
+
+  .admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    min-height: 60px;
+    padding: 10px 16px !important;
+    gap: 8px;
+  }
+  .admin-header-welcome { flex: 1; min-width: 0; padding-right: 52px; }
+  .admin-header-welcome h2 {
+    font-size: 15px !important;
+    line-height: 1.3;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .admin-header-welcome p { display: none; }
+
+  /* notifications open as a card across the screen */
+  .admin-notification-dropdown {
+    position: fixed !important;
+    top: 68px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+  }
+
+  /* ---------- PAGE CONTENT ---------- */
+  .admin-layout .admin-page-content {
+    max-width: 100%;
+    padding: 16px 16px 96px !important;   /* bottom space for the tab bar */
+  }
+  .admin-layout .admin-page-heading h1 { font-size: 24px; }
+  .admin-layout .admin-page-heading p { font-size: 14px; }
+
+  /* stat cards: two per row, compact */
+  .admin-stats-grid,
+  .admin-overview .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .admin-stat-card { padding: 14px !important; }
+  .admin-stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .admin-stat-icon { width: 40px; height: 40px; }
+  .admin-stat-card p { font-size: 13px; }
+  .admin-stat-card h2 { font-size: 26px; }
+  .overview-stat-note { font-size: 11px; }
+
+  /* section cards + activity list */
+  .admin-section-heading { flex-wrap: wrap; gap: 8px; }
+  .overview-activity-row { flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; }
+  .overview-activity-details { flex: 1 1 140px; min-width: 0; }
+
+  /* tables scroll sideways inside their own box */
+  .admin-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* =========================================================
+   FIXES – duplicate active label + oversized stat cards
+   ========================================================= */
+@media (max-width: 768px) {
+
+  /* active tab: hide its long text too, same size as the others */
+  .admin-layout > .sidebar .nav-link.active,
+  .admin-layout > .sidebar .nav-link.active:hover,
+  .admin-layout.dark > .sidebar .nav-link.active {
+    font-size: 0 !important;
+    padding: 8px 2px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    border: none !important;
+  }
+  .admin-layout > .sidebar .nav-link.active::after { font-size: 10px; }
+  .admin-layout > .sidebar .nav-link.active svg { width: 22px; height: 22px; }
+
+  /* tighter gap under the page heading */
+  .admin-layout .admin-page-heading {
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+  }
+  .admin-overview .admin-stats-grid { margin-top: 0 !important; }
+
+  /* stat cards → slim horizontal rows: icon left, text right */
+  .admin-stats-grid,
+  .admin-overview .admin-stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .admin-stat-card,
+  .admin-overview .admin-stat-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 14px 16px !important;
+    text-align: left !important;
+  }
+  .admin-stat-card:last-child:nth-child(odd) { grid-column: auto; }
+
+  .admin-stat-card .admin-stat-icon {
+    flex: 0 0 44px;
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0 !important;
+  }
+  .admin-stat-card > div:last-child { min-width: 0; text-align: left; }
+  .admin-stat-card p {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+  }
+  .admin-stat-card h2 {
+    margin: 2px 0 !important;
+    font-size: 26px !important;
+    line-height: 1.1 !important;
+  }
+  .admin-stat-card .overview-stat-note {
+    display: block;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+  }
+}

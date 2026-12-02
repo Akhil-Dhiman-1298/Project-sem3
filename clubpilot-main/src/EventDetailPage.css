@@ -1963,3 +1963,28 @@
 .success-modal .btn-confirm-yes:hover {
   background: #059669;
 }
+
+/* =========================================================
+   EVENT DETAIL — MOBILE RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .edp-grid { grid-template-columns: 1fr; }
+  .edp-side { position: static; }
+  .edp-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .edp-wrap { padding: 16px 14px 60px; }
+  .edp-hero { padding: 22px 18px; border-radius: 18px; }
+  .edp-hero-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .edp-icon { width: 64px; height: 64px; font-size: 30px; border-radius: 16px; }
+  .edp-hero h1 { font-size: 22px; }
+  .edp-hero p { font-size: 13px; }
+  .edp-stats { grid-template-columns: 1fr; gap: 10px; }
+  .edp-stat { padding: 14px; }
+  .edp-card, .edp-side-card { padding: 18px; border-radius: 14px; }
+  .edp-card-head h2 { font-size: 17px; }
+  .edp-cap-percent { font-size: 22px; }
+  .edp-btn { padding: 11px 14px; font-size: 12px; }
+}
