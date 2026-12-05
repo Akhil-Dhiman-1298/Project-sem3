@@ -70,8 +70,7 @@ app.get('/api/events', (req, res) => {
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status = 'rejected'), JSON_ARRAY()) AS rejected_by
     FROM events e`;
   db.query(sql, (err, results) => {
-    if (err) return res.status(500).json({ error:
-       'Database error' });
+    if (err) return res.status(500).json({ error: 'Database error' });
     const safeParse = (data) => {
       if (!data) return [];
       if (Array.isArray(data)) return data;
@@ -207,6 +206,38 @@ app.delete('/api/events/:id', (req, res) => {
   db.query('DELETE FROM events WHERE id = ?', [req.params.id], (err) => {
     if (err) return res.status(500).json({ error: 'Database error' });
     res.json({ success: true });
+  });
+});
+
+// ==========================================
+// 🔥 NAYA CODE (Function & View ke liye) 🔥
+// ==========================================
+
+// 1. Naya Route: GetAvailableSlots function use karke slots nikalna
+app.get('/api/events-slots', (req, res) => {
+  const sql = `
+    SELECT 
+      id, 
+      title, 
+      date, 
+      status, 
+      capacity, 
+      participants,
+      GetAvailableSlots(id) AS slots_left
+    FROM events
+  `;
+  db.query(sql, (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
+  });
+});
+
+// 2. Naya Route: View use karke event summary nikalna
+app.get('/api/events-summary', (req, res) => {
+  const sql = `SELECT * FROM view_event_summary`;
+  db.query(sql, (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
   });
 });
 
