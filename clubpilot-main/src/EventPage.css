@@ -2908,3 +2908,782 @@
 .timeline-status.ongoing { background: #d1fae5; color: #059669; }
 .timeline-status.completed { background: #e2e8f0; color: #475569; }
 .timeline-status.cancelled { background: #fee2e2; color: #dc2626; }
+
+/* =========================================================
+   COUNTDOWN TIMER BADGE
+   ========================================================= */
+
+.countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #EEF2FF;
+  color: #4338CA;
+  border: 1px solid #C7D2FE;
+  margin-left: 8px;
+  animation: countdownPulse 2s ease-in-out infinite;
+}
+
+.countdown-badge i {
+  font-size: 11px;
+  color: #6366F1;
+}
+
+@keyframes countdownPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+
+.main-layout.dark .countdown-badge,
+.dark-mode .countdown-badge {
+  background: rgba(99, 102, 241, 0.15);
+  color: #A5B4FC;
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+.main-layout.dark .countdown-badge i,
+.dark-mode .countdown-badge i {
+  color: #A5B4FC;
+}
+
+.calendar-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4338CA;
+}
+
+.main-layout.dark .calendar-countdown,
+.dark-mode .calendar-countdown {
+  color: #A5B4FC;
+}
+
+.event-top {
+  gap: 8px;
+}
+
+/* =========================================================
+   EVENT PAGE — MOBILE RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .event-stats { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .filters-section { flex-direction: column; gap: 14px; padding: 16px; }
+  .filters-right { width: 100%; justify-content: flex-end; }
+  .sort-select { min-width: 100%; }
+  .events-grid { grid-template-columns: 1fr; gap: 16px; }
+  .event-header { flex-direction: column; gap: 14px; }
+  .event-header-actions { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .analytics-btn, .create-btn { flex: 1; justify-content: center; min-width: 0; }
+}
+
+@media (max-width: 600px) {
+  .event-page { padding: 16px 14px; }
+
+  .event-header-left h2 { font-size: 22px; }
+  .event-header-left p { font-size: 13px; }
+
+  .analytics-btn, .create-btn {
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+
+  /* Search */
+  .search-section { flex-direction: column; align-items: stretch; gap: 8px; }
+  .search-box { min-width: 100%; }
+  .search-results { text-align: right; }
+  .select-all-btn { align-self: flex-end; }
+
+  /* Stats */
+  .event-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-card { padding: 12px 14px; }
+  .stat-number { font-size: 22px; }
+  .stat-label { font-size: 11px; }
+
+  /* Filters */
+  .filter-group { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .filter-buttons { flex-wrap: wrap; gap: 6px; }
+  .filter-btn { padding: 5px 12px; font-size: 12px; }
+
+  /* View / my events toggles */
+  .my-events-toggle { width: 100%; }
+  .my-events-btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12px; }
+  .view-toggle { justify-content: stretch; }
+  .view-btn { flex: 1; justify-content: center; }
+
+  /* Card */
+  .event-card .event-body { padding: 16px; }
+  .event-card .event-body h3 { font-size: 16px; }
+  .event-card .event-body .event-desc { font-size: 13px; }
+  .event-meta { gap: 8px; }
+  .event-meta .meta-item { font-size: 12px; }
+  .event-footer { gap: 8px; }
+  .event-id { font-size: 10px; padding: 3px 8px; }
+
+  .status-btn, .delete-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+
+  /* Calendar */
+  .calendar-view { padding: 14px; border-radius: 14px !important; }
+  .calendar-title { font-size: 16px; }
+  .calendar-nav-btn { width: 34px; height: 34px; font-size: 12px; }
+  .calendar-day-name { font-size: 10px; padding: 8px 0; }
+  .calendar-cell { min-height: 54px; padding: 6px; border-radius: 8px; }
+  .calendar-date { font-size: 11px; }
+  .calendar-dot { width: 5px; height: 5px; }
+  .calendar-dot-more { font-size: 9px; }
+  .calendar-events-panel { margin-top: 16px; padding-top: 14px; }
+  .calendar-panel-title { font-size: 13px; }
+  .calendar-event-item { padding: 10px 12px; }
+  .calendar-event-info h4 { font-size: 13px; }
+  .calendar-event-info p { font-size: 11px; }
+
+  /* Forms */
+  .form-modal { padding: 22px 18px; width: 94%; max-height: 90vh; }
+  .form-header h2 { font-size: 20px; }
+  .form-row { grid-template-columns: 1fr; gap: 12px; }
+  .form-group input,
+  .form-group textarea,
+  .form-group select { padding: 9px 12px; font-size: 13px; }
+
+  /* Bulk bar */
+  .bulk-action-bar {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    min-width: 0;
+    width: auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+  .bulk-actions { width: 100%; flex-wrap: wrap; gap: 6px; }
+  .bulk-btn { flex: 1; padding: 8px 6px; font-size: 11px; justify-content: center; }
+
+  /* Modals */
+  .confirm-modal { padding: 24px 18px; width: 92%; }
+  .confirm-modal h3 { font-size: 18px; }
+  .confirm-modal p { font-size: 14px; }
+  .confirm-actions { flex-direction: column; gap: 8px; }
+  .btn-confirm-cancel, .btn-confirm-yes { width: 100%; }
+
+  /* Fly-by animation adjust */
+  .flyby-text { font-size: 32px !important; letter-spacing: 3px !important; }
+  .flyby-plane { font-size: 64px !important; }
+  .flyby-subtext { font-size: 13px !important; }
+}
+
+@media (max-width: 600px) {
+  /* Filters section ko mobile pe neeche-upar (column) karo */
+  .filters-section {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .filters-right {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .filters-right label {
+    font-size: 13px;
+  }
+
+  /* Dropdown ko full width do taaki screen se bahar na nikle */
+  .sort-select {
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box;
+  }
+}
+
+/* =========================================================
+   CLUBPILOT - REEL VIEW (CLEAN & FINAL)
+   ========================================================= */
+
+.reel-wrapper {
+  position: relative;
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* 1. Full Screen Container */
+.reel-view-container {
+  width: 100%;
+  height: calc(100vh - 120px); 
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  background-color: #000;
+  border-radius: 20px;
+  scrollbar-width: none; 
+  position: relative;
+}
+
+.reel-view-container::-webkit-scrollbar {
+  display: none; 
+}
+
+/* 2. Reel Item Layout */
+.event-reel-item {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+/* 3. Background Gradients */
+.reel-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.reel-bg.category-tech { background: radial-gradient(circle at top right, rgba(255,255,255,0.15), transparent 50%), linear-gradient(135deg, #3730a3, #0ea5e9); }
+.reel-bg.category-cultural { background: radial-gradient(circle at top right, rgba(255,255,255,0.15), transparent 50%), linear-gradient(135deg, #9f1239, #f97316); }
+.reel-bg.category-sports { background: radial-gradient(circle at top right, rgba(255,255,255,0.15), transparent 50%), linear-gradient(135deg, #166534, #84cc16); }
+.reel-bg.category-workshop { background: radial-gradient(circle at top right, rgba(255,255,255,0.15), transparent 50%), linear-gradient(135deg, #6b21a8, #d946ef); }
+.reel-bg.category-social { background: radial-gradient(circle at top right, rgba(255,255,255,0.15), transparent 50%), linear-gradient(135deg, #b45309, #ef4444); }
+.reel-bg.category-academic { background: radial-gradient(circle at top right, rgba(255,255,255,0.15), transparent 50%), linear-gradient(135deg, #115e59, #14b8a6); }
+
+/* 4. Background Watermark Text */
+.reel-category-badge, 
+.reel-bg h1 {
+  display: none !important;
+}
+
+.reel-bg::after {
+  content: "TECH" !important; 
+  position: absolute !important;
+  top: 30px !important;
+  left: 40px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 140px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: -2px !important; 
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.12) !important;
+  transform: none !important; 
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+.reel-bg.category-tech::after { content: "TECH" !important; }
+.reel-bg.category-cultural::after { content: "CULTURAL" !important; }
+.reel-bg.category-sports::after { content: "SPORTS" !important; }
+.reel-bg.category-workshop::after { content: "WORKSHOP" !important; }
+.reel-bg.category-social::after { content: "SOCIAL" !important; }
+.reel-bg.category-academic::after { content: "ACADEMIC" !important; }
+
+/* 5. Overlay */
+.reel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 40%, transparent 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 6. Content Layout */
+.reel-content {
+  position: relative;
+  z-index: 10;
+  padding: 40px;
+  width: 100%;
+  max-width: 800px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.reel-content .event-status-badge {
+  display: none !important; 
+}
+
+.reel-content h2 {
+  font-size: 52px;
+  font-weight: 900;
+  margin: 0 0 12px 0;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  color: #ffffff;
+}
+
+.reel-content p {
+  font-size: 17px;
+  color: #e2e8f0;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  max-width: 90%;
+}
+
+/* 7. Meta Tags */
+.reel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reel-meta span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.15);
+  padding: 10px 18px;
+  border-radius: 20px;
+  color: white;
+}
+
+.reel-meta span i {
+  color: #f97316; 
+}
+
+/* 8. Side Actions (Heart, QR & Status Pill) */
+.reel-side-actions {
+  position: absolute;
+  right: 30px;
+  bottom: 40px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+/* Simple Status Pill CSS */
+.reel-status-pill {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.3);
+  margin-bottom: 8px; 
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+}
+
+.reel-status-pill.upcoming { background: rgba(91, 61, 246, 0.95); } 
+.reel-status-pill.ongoing { background: rgba(249, 115, 22, 0.95); }   
+.reel-status-pill.completed { background: rgba(16, 185, 129, 0.95); } 
+.reel-status-pill.cancelled { background: rgba(239, 68, 68, 0.95); }  
+
+.reel-side-actions button {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reel-side-actions button:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+.reel-side-actions button:disabled,
+.reel-side-actions button.disabled-heart {
+  opacity: 0.3;
+  cursor: not-allowed;
+  background: rgba(0,0,0,0.3) !important;
+}
+
+.reel-side-actions button:disabled i,
+.reel-side-actions button.disabled-heart i {
+  color: #64748b !important;
+}
+
+/* 9. Action Buttons (Participate, Cancel, etc.) */
+.reel-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 15px;
+}
+
+.reel-btn {
+  padding: 14px 24px !important;
+  border-radius: 12px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  border: none !important;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex !important;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.reel-btn.participate {
+  background: linear-gradient(135deg, #5B3DF6, #8B5CF6) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 20px rgba(91, 61, 246, 0.4) !important;
+}
+.reel-btn.participate:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(91, 61, 246, 0.6) !important;
+}
+
+.reel-btn.cancel {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  backdrop-filter: blur(10px);
+}
+.reel-btn.cancel:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+}
+
+.reel-btn.manage {
+  background: linear-gradient(135deg, #f97316, #fb923c) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.4) !important;
+}
+.reel-btn.manage:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(249, 115, 22, 0.6) !important;
+}
+
+.reel-btn.disabled {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #94a3b8 !important;
+  cursor: not-allowed !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+
+/* =========================================
+   10. TOP CONTROL BAR (Jump + Tabs)
+   ========================================= */
+
+/* Jump Dropdown Container (Top Left) */
+.reel-jump-container {
+  position: absolute !important;
+  top: 25px !important;
+  left: 25px !important;
+  right: auto !important;
+  z-index: 100 !important;
+  display: block !important;
+}
+
+.reel-jump-select {
+  padding: 10px 16px !important;
+  border-radius: 20px !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  color: white !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  max-width: 200px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+}
+
+.reel-jump-select option {
+  background: #0f172a !important;
+  color: white !important;
+}
+
+/* Filter Tabs Container (Top Left, Below Jump) */
+.reel-tabs-container {
+  position: absolute !important;
+  top: 80px !important; /* Jump Dropdown ke thoda neeche */
+  left: 25px !important;
+  right: auto !important;
+  z-index: 100 !important;
+  display: flex !important;
+  gap: 8px !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  padding: 6px !important;
+  border-radius: 30px !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  overflow-x: auto !important;
+  max-width: 90% !important;
+  scrollbar-width: none !important;
+}
+
+.reel-tabs-container::-webkit-scrollbar { display: none !important; }
+
+.reel-tab-btn {
+  padding: 8px 16px !important;
+  border-radius: 20px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+}
+.reel-tab-btn:hover { color: white !important; }
+.reel-tab-btn.active {
+  background: white !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+}
+
+/* 11. End Screen */
+.reel-end-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  scroll-snap-align: start;
+  background: #0f172a;
+  text-align: center;
+  padding: 20px;
+}
+
+/* =========================================
+   12. PHONE / MOBILE RESPONSIVENESS
+   ========================================= */
+@media (max-width: 768px) {
+  .reel-view-container {
+    height: 100vh !important;
+    border-radius: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  .event-reel-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .reel-bg::after {
+    font-size: 70px !important;
+    top: 30px !important;
+    left: 20px !important;
+    letter-spacing: -2px !important;
+  }
+
+  .reel-content {
+    padding: 20px 20px 30px 20px !important;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .reel-content h2 {
+    font-size: 26px !important;
+    margin: 0 0 8px 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  .reel-content p {
+    font-size: 13px !important;
+    margin-bottom: 12px !important;
+    -webkit-line-clamp: 2 !important;
+  }
+
+  .reel-meta {
+    gap: 6px !important;
+    margin-bottom: 15px !important;
+  }
+
+  .reel-meta span {
+    font-size: 11px !important;
+    padding: 5px 10px !important;
+  }
+
+  .reel-side-actions {
+    right: 15px !important;
+    bottom: 15px !important; 
+    gap: 10px !important;
+  }
+
+  .reel-side-actions button {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 16px !important;
+  }
+
+  .reel-status-pill {
+    font-size: 9px !important;
+    padding: 4px 10px !important;
+  }
+
+  .reel-actions {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 5px;
+  }
+
+  .reel-btn {
+    padding: 12px 20px !important;
+    font-size: 14px !important;
+    width: 100%;
+  }
+
+  /* Mobile Adjustments for Jump & Tabs */
+  .reel-jump-container {
+    top: 15px !important;
+    left: 15px !important;
+  }
+  
+  .reel-jump-select {
+    max-width: 150px !important;
+    font-size: 12px !important;
+    padding: 8px 12px !important;
+  }
+
+  .reel-tabs-container {
+    top: 65px !important; /* Jump ke neeche */
+    left: 15px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    max-width: 80% !important;
+  }
+  
+  .reel-tab-btn {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* =========================================
+   TOP CONTROL BAR (Right Side Alignment)
+   ========================================= */
+
+/* 1. Filter Tabs (Right Side, Top) */
+.reel-tabs-container {
+  position: absolute !important;
+  top: 25px !important;
+  right: 25px !important;  /* Right side */
+  left: auto !important;   /* Left hatao */
+  z-index: 100 !important;
+  display: flex !important;
+  gap: 8px !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  padding: 6px !important;
+  border-radius: 30px !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  overflow-x: auto !important;
+  max-width: 90% !important;
+  scrollbar-width: none !important;
+}
+
+.reel-tabs-container::-webkit-scrollbar { display: none !important; }
+
+.reel-tab-btn {
+  padding: 8px 16px !important;
+  border-radius: 20px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  white-space: nowrap !important;
+}
+.reel-tab-btn:hover { color: white !important; }
+.reel-tab-btn.active {
+  background: white !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+}
+
+/* 2. Jump to Event Dropdown (Right Side, Neeche) */
+.reel-jump-container {
+  position: absolute !important;
+  top: 80px !important;    /* Tabs ke thoda neeche */
+  right: 25px !important;  /* Right side */
+  left: auto !important;   /* Left hatao */
+  z-index: 100 !important;
+  display: block !important;
+}
+
+.reel-jump-select {
+  padding: 10px 16px !important;
+  border-radius: 20px !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  color: white !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  max-width: 200px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+}
+
+.reel-jump-select option {
+  background: #0f172a !important;
+  color: white !important;
+}
+
+/* Mobile Adjustment */
+@media (max-width: 768px) {
+  .reel-tabs-container {
+    top: 15px !important;
+    right: 15px !important;
+    left: auto !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    max-width: 80% !important;
+  }
+  
+  .reel-tab-btn {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
+
+  .reel-jump-container {
+    top: 70px !important;
+    right: 15px !important;
+    left: auto !important;
+  }
+  
+  .reel-jump-select {
+    max-width: 150px !important;
+    font-size: 12px !important;
+    padding: 8px 12px !important;
+  }
+}
