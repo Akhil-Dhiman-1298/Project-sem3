@@ -425,3 +425,16 @@ body {
     border-radius: 0 !important;
   }
 }
+.notif-close-btn {
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dark .notif-close-btn {
+  color: #cbd5e1;
+}

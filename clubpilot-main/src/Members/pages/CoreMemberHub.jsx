@@ -3,59 +3,40 @@ import { members } from "../data/memberData";
 import "../Members.css";
 
 function CoreMemberHub({ memberId, tasks }) {
-  // 🔥 YAHAN FIX KIYA HAI: String comparison taaki '1' aur 1 dono match ho
   const currentMember = members.find(
     (member) => String(member.id) === String(memberId) || `core-member_${member.id}` === memberId
   );
 
+  // 🔥 DB column ke hisaab se assigned_to use kiya
   const myTasks = useMemo(() => {
-    return tasks.filter(
-      (task) => String(task.assignedTo) === String(memberId) || `core-member_${task.assignedTo}` === memberId
-    );
+    return tasks.filter((task) => String(task.assigned_to) === String(memberId));
   }, [tasks, memberId]);
 
-  const completedTasks = myTasks.filter(
-    (task) => task.status === "Completed"
-  );
-
-  const inProgressTasks = myTasks.filter(
-    (task) => task.status === "In Progress"
-  );
-
-  const pendingTasks = myTasks.filter(
-    (task) => task.status === "Pending"
-  );
+  const completedTasks = myTasks.filter((task) => task.status === "Completed");
+  const inProgressTasks = myTasks.filter((task) => task.status === "In Progress");
+  const pendingTasks = myTasks.filter((task) => task.status === "Pending");
 
   const completionPercentage =
     myTasks.length === 0
       ? 0
-      : Math.round(
-          (completedTasks.length / myTasks.length) * 100
-        );
+      : Math.round((completedTasks.length / myTasks.length) * 100);
 
+  // 🔥 deadline ki jagah due_date
   const focusTask = [...myTasks]
     .filter((task) => task.status !== "Completed")
-    .sort(
-      (a, b) =>
-        new Date(a.deadline) - new Date(b.deadline)
-    )[0];
+    .sort((a, b) => new Date(a.due_date) - new Date(b.due_date))[0];
 
   const upcomingTasks = [...myTasks]
     .filter((task) => task.status !== "Completed")
-    .sort(
-      (a, b) =>
-        new Date(a.deadline) - new Date(b.deadline)
-    )
+    .sort((a, b) => new Date(a.due_date) - new Date(b.due_date))
     .slice(0, 3);
 
   const getPriorityClass = (priority) => {
-    return priority.toLowerCase();
+    return priority ? priority.toLowerCase() : "medium";
   };
 
   const getStatusClass = (status) => {
-    return status
-      .toLowerCase()
-      .replace(/ /g, "-");
+    return status ? status.toLowerCase().replace(/ /g, "-") : "";
   };
 
   if (!currentMember) {
@@ -165,7 +146,7 @@ function CoreMemberHub({ memberId, tasks }) {
                     focusTask.priority
                   )}`}
                 >
-                  {focusTask.priority} Priority
+                  {focusTask.priority || "Medium"} Priority
                 </span>
                 <p>{focusTask.description}</p>
               </div>
@@ -173,7 +154,7 @@ function CoreMemberHub({ memberId, tasks }) {
               <div className="core-focus-details">
                 <div>
                   <span>Due Date</span>
-                  <strong>{focusTask.deadline}</strong>
+                  <strong>{focusTask.due_date}</strong>
                 </div>
                 <div>
                   <span>Status</span>
@@ -181,7 +162,7 @@ function CoreMemberHub({ memberId, tasks }) {
                 </div>
                 <div>
                   <span>Assigned By</span>
-                  <strong>{focusTask.assignedBy}</strong>
+                  <strong>{focusTask.assignedBy || "Admin"}</strong>
                 </div>
               </div>
             </>
@@ -250,13 +231,14 @@ function CoreMemberHub({ memberId, tasks }) {
           {upcomingTasks.map((task) => (
             <div className="core-upcoming-task" key={task.id}>
               <div className="core-upcoming-date">
-                <span>{task.deadline.substring(5, 7)}</span>
-                <strong>{task.deadline.substring(8, 10)}</strong>
+                {/* 🔥 due_date se month aur day nikala */}
+                <span>{task.due_date ? task.due_date.substring(5, 7) : "--"}</span>
+                <strong>{task.due_date ? task.due_date.substring(8, 10) : "--"}</strong>
               </div>
 
               <div className="core-upcoming-info">
                 <h3>{task.title}</h3>
-                <p>{task.priority} priority</p>
+                <p>{task.priority || "Medium"} priority</p>
               </div>
 
               <span

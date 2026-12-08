@@ -115,7 +115,7 @@ app.patch('/api/members/:id/role', (req, res) => {
 });
 
 // ==========================================
-// 🔥 TASKS API
+// 🔥 TASKS API (FIXED)
 // ==========================================
 app.get('/api/tasks', (req, res) => {
   db.query('SELECT * FROM tasks ORDER BY created_at DESC', (err, results) => {
@@ -126,15 +126,25 @@ app.get('/api/tasks', (req, res) => {
 
 app.post('/api/tasks', (req, res) => {
   const { title, description, assigned_to, due_date, status } = req.body;
+  
+  // 🔥 FIX: assigned_to Number me convert karo warna notification insert fail hoga
+  const numericAssignee = assigned_to ? Number(String(assigned_to).replace(/\D/g, '')) : null;
+  
   const sql = 'INSERT INTO tasks (title, description, assigned_to, due_date, status) VALUES (?, ?, ?, ?, ?)';
-  db.query(sql, [title, description, assigned_to, due_date, status || 'pending'], (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-    if (assigned_to) {
-      // Strip "user_" if frontend sends it that way
-      const numericId = String(assigned_to).replace(/\D/g, ''); 
-      const notifSql = `INSERT INTO notifications (user_id, type, title, message, link) VALUES (?, 'task', 'New Task Assigned', ?, '/tasks')`;
-      db.query(notifSql, [numericId, `You have been assigned a new task: ${title}`]);
+  db.query(sql, [title, description, numericAssignee, due_date, status || 'pending'], (err, result) => {
+    if (err) {
+      console.error("Task Insert Error:", err);
+      return res.status(500).json({ error: err.message });
     }
+    
+    // Notification insert
+    if (numericAssignee) {
+      const notifSql = `INSERT INTO notifications (user_id, type, title, message, link) VALUES (?, 'task', 'New Task Assigned', ?, '/tasks')`;
+      db.query(notifSql, [numericAssignee, `You have been assigned a new task: ${title}`], (notifErr) => {
+        if (notifErr) console.error("Notification Error:", notifErr);
+      });
+    }
+    
     res.json({ success: true, id: result.insertId });
   });
 });
@@ -142,6 +152,13 @@ app.post('/api/tasks', (req, res) => {
 app.patch('/api/tasks/:id', (req, res) => {
   const { status } = req.body;
   db.query('UPDATE tasks SET status = ? WHERE id = ?', [status, req.params.id], (err) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ success: true });
+  });
+});
+
+app.delete('/api/tasks/:id', (req, res) => {
+  db.query('DELETE FROM tasks WHERE id = ?', [req.params.id], (err) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json({ success: true });
   });

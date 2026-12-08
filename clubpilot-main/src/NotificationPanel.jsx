@@ -13,8 +13,8 @@ const NotificationPanel = ({ currentUserRole }) => {
   if (!isPanelOpen) return null;
 
   const filteredNotifications = notifications.filter(n => {
-    if (currentUserRole === 'user') {
-      return n.targetRole === 'all' || n.targetRole === 'user';
+    if (currentUserRole === 'user' || currentUserRole === 'user1') {
+      return n.targetRole === 'all' || n.targetRole === 'user' || !n.targetRole; 
     }
     return true; 
   });
@@ -32,7 +32,13 @@ const NotificationPanel = ({ currentUserRole }) => {
       <div className={`notif-panel ${darkMode ? 'dark' : ''}`}>
         <div className="notif-header">
           <h3>Notifications</h3>
-          <button onClick={markAllAsRead} className="mark-read-btn">Mark all as read</button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button onClick={markAllAsRead} className="mark-read-btn">Mark all as read</button>
+            {/* 🔥 Mobile close button */}
+            <button className="notif-close-btn" onClick={() => setIsPanelOpen(false)}>
+              <i className="fa-solid fa-xmark"></i>
+            </button>
+          </div>
         </div>
 
         <div className="notif-list">
