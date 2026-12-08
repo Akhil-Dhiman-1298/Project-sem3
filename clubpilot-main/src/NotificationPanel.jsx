@@ -1,17 +1,17 @@
-// src/NotificationPanel.jsx
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useNotifications } from './NotificationContext';
 import { useNavigate } from 'react-router-dom'; 
+import { useTheme } from './ThemeContext';
 import './App.css';
 
 const NotificationPanel = ({ currentUserRole }) => {
   const { notifications, isPanelOpen, setIsPanelOpen, markAsRead, markAllAsRead } = useNotifications();
   const navigate = useNavigate();
+  const { darkMode } = useTheme();
 
   if (!isPanelOpen) return null;
 
-  // Role ke hisaab se filter (User1 ko sirf apne aur 'all' wale dikhenge)
   const filteredNotifications = notifications.filter(n => {
     if (currentUserRole === 'user') {
       return n.targetRole === 'all' || n.targetRole === 'user';
@@ -27,11 +27,9 @@ const NotificationPanel = ({ currentUserRole }) => {
 
   return createPortal(
     <>
-      {/* Backdrop - Click outside to close */}
       <div className="notif-backdrop" onClick={() => setIsPanelOpen(false)}></div>
       
-      {/* Overlay Panel */}
-      <div className="notif-panel">
+      <div className={`notif-panel ${darkMode ? 'dark' : ''}`}>
         <div className="notif-header">
           <h3>Notifications</h3>
           <button onClick={markAllAsRead} className="mark-read-btn">Mark all as read</button>
@@ -47,7 +45,6 @@ const NotificationPanel = ({ currentUserRole }) => {
                 className={`notif-item ${notif.isRead ? 'read' : 'unread'}`}
                 onClick={() => handleNotificationClick(notif)}
               >
-                {/* ✅ Emojis ki jagah FontAwesome Icons */}
                 <div className={`notif-icon ${notif.type}`}>
                   {notif.type === 'task' && <i className="fa-solid fa-list-check"></i>}
                   {notif.type === 'event' && <i className="fa-solid fa-calendar-check"></i>}

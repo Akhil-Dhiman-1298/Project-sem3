@@ -1,13 +1,11 @@
-// src/MemberSidebar.jsx
 import React from 'react';
 import SidebarProfileCard from './SidebarProfileCard';
-import NotificationBell from './NotificationBell'; // ✅ Import add kiya
+import NotificationBell from './NotificationBell';
 
 function MemberSidebar({ goToHome, goToCoreMember, goToCoreClub, goToTasks, goToEvents, goToProfile, currentPage }) {
   return (
     <aside className={`sidebar`}>
       
-      {/* ✅ Scroll Area */}
       <div className="sidebar-scroll-area">
         <div className="logo-box">
           <div className="brand-name">Club<span>Pilot</span></div>
@@ -32,13 +30,10 @@ function MemberSidebar({ goToHome, goToCoreMember, goToCoreClub, goToTasks, goTo
         <a href="#" className={`nav-link ${currentPage === 'events' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToEvents(); }}>
           <i className="fa-solid fa-calendar-check"></i> Events
         </a>
-
       </div>
 
-      {/* ✅ BELL + PROFILE CARD WRAPPER */}
       <div className="sidebar-bottom-wrapper">
         <NotificationBell role="core-member" /> 
-        
         <SidebarProfileCard 
           goToProfile={goToProfile} 
           role="core-member" 
