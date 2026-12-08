@@ -202,3 +202,190 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* ================= NOTIFICATION SYSTEM (FINAL) ================= */
+
+/* Sidebar me Profile aur Bell ka wrapper */
+.sidebar-bottom-wrapper {
+  display: flex !important;
+  flex-direction: row-reverse !important; /* Bell right side me */
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 15px !important;
+  border-top: 1px solid #eee !important;
+  margin-top: auto !important; 
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.sidebar-bottom-wrapper .sidebar-profile-card {
+  margin: 0 !important;
+  flex: 1 !important; 
+  width: auto !important;
+  max-width: 180px !important;
+}
+
+/* Bell Icon */
+.notification-bell {
+  position: relative !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  background: #f1f5f9 !important;
+  transition: background 0.2s !important;
+  color: #475569 !important;
+  flex-shrink: 0 !important;
+}
+
+.notification-bell:hover {
+  background: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+
+/* Red Badge */
+.bell-badge {
+  position: absolute !important;
+  top: 0px !important;
+  right: 0px !important;
+  background: #ef4444 !important;
+  color: white !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+  width: 18px !important;
+  height: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  border: 2px solid #fff !important;
+  z-index: 10 !important;
+}
+
+/* Backdrop (Overlay background) */
+.notif-backdrop {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  z-index: 9998 !important;
+  backdrop-filter: blur(2px) !important;
+}
+
+/* YouTube-Style Overlay Panel */
+.notif-panel {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: 380px !important;
+  height: 100vh !important;
+  background: white !important;
+  box-shadow: -5px 0 25px rgba(0,0,0,0.1) !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  animation: slideInRight 0.3s ease-out forwards !important;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* Header */
+.notif-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 16px 20px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.notif-header h3 { margin: 0 !important; font-size: 18px !important; color: #0f172a !important; }
+
+.mark-read-btn {
+  background: none !important;
+  border: none !important;
+  color: #3b82f6 !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  font-weight: 600 !important;
+  transition: color 0.2s !important;
+}
+
+.mark-read-btn:hover { color: #2563eb !important; }
+
+/* List Area */
+.notif-list {
+  flex: 1 !important;
+  overflow-y: auto !important;
+  padding: 10px 0 !important;
+}
+
+/* Single Notification Item */
+.notif-item {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+  padding: 16px 20px !important;
+  cursor: pointer !important;
+  transition: background 0.2s !important;
+  position: relative !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.notif-item:hover { background: #f8fafc !important; }
+.notif-item.unread { background: #f0fdf4 !important; } /* Halka green unread ke liye */
+
+/* Modern Icons (FontAwesome) */
+.notif-icon {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Har type ka alag color */
+.notif-icon.task { background: #e0e7ff !important; color: #4f46e5 !important; }
+.notif-icon.event { background: #dcfce7 !important; color: #16a34a !important; }
+.notif-icon.role { background: #fef3c7 !important; color: #d97706 !important; }
+.notif-icon.profile { background: #f1f5f9 !important; color: #475569 !important; }
+
+/* Text Content */
+.notif-content { flex: 1 !important; }
+.notif-content h4 { margin: 0 0 4px 0 !important; font-size: 14px !important; font-weight: 600 !important; color: #1e293b !important; }
+.notif-content p { margin: 0 0 6px 0 !important; font-size: 13px !important; color: #64748b !important; line-height: 1.4 !important; }
+.notif-time { font-size: 11px !important; color: #94a3b8 !important; font-weight: 500 !important; }
+
+/* Blue Dot for Unread */
+.unread-dot {
+  width: 8px !important; 
+  height: 8px !important;
+  background: #3b82f6 !important;
+  border-radius: 50% !important;
+  position: absolute !important;
+  right: 20px !important;
+  top: 24px !important;
+  transform: translateY(-50%) !important;
+}
+
+/* Empty State */
+.no-notif {
+  text-align: center !important;
+  color: #94a3b8 !important;
+  margin-top: 50px !important;
+  font-size: 14px !important;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .notif-panel { 
+    width: 100% !important; 
+    border-radius: 0 !important;
+  }
+}
