@@ -1,29 +1,74 @@
-import { useState } from "react";
-import { members, memberStats } from "../data/memberData";
+import { useState, useEffect } from "react";
 import MemberList from "../components/MemberList";
 import "../Members.css";
 
 function MembersDashboard() {
+  const [members, setMembers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedTeam, setSelectedTeam] = useState("All");
+  const [selectedRole, setSelectedRole] = useState("All");
+  const [loading, setLoading] = useState(true);
+
+  // 🔥 Custom Confirmation Modal State
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, member: null, newRole: "" });
+
+  const fetchMembers = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/members');
+      if (res.ok) {
+        const data = await res.json();
+        setMembers(data);
+      }
+    } catch (err) {
+      console.error("Error fetching members:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMembers();
+  }, []);
+
+  // 🔥 Jab dropdown se role select ho, tab popup kholo
+  const handleRoleSelect = (member, newRole) => {
+    if (member.role === newRole) return; 
+    setConfirmModal({ isOpen: true, member, newRole });
+  };
+
+  // 🔥 Popup me "Yes" dabane pe API Call
+  const confirmRoleChange = async () => {
+    const { member, newRole } = confirmModal;
+    try {
+      await fetch(`http://localhost:5000/api/members/${member.id}/role`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newRole })
+      });
+      
+      setMembers(members.map(m => m.id === member.id ? { ...m, role: newRole } : m));
+      setConfirmModal({ isOpen: false, member: null, newRole: "" });
+    } catch (err) {
+      console.error("Error changing role:", err);
+    }
+  };
 
   const filteredMembers = members.filter((member) => {
-    const matchesSearch = member.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-
-    const matchesTeam =
-      selectedTeam === "All" || member.team === selectedTeam;
-
-    return matchesSearch && matchesTeam
+    const matchesSearch = member.username.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRole = selectedRole === "All" || member.role === selectedRole;
+    return matchesSearch && matchesRole;
   });
+
+  const totalMembers = members.length;
+  const coreMembers = members.filter(m => m.role === 'core-member' || m.role === 'leader').length;
+  const admins = members.filter(m => m.role === 'admin').length;
+
+  if (loading) return <div style={{ padding: '40px', textAlign: 'center' }}>Loading members...</div>;
 
   return (
     <div className="members-dashboard">
       <div className="members-header">
         <div>
-          
-          <h1 style={{textAlign:"left"}}>Your Club Members </h1>
+          <h1 style={{ textAlign: "left" }}>Your Club Members</h1>
           <p>View and keep track of the core members in your club.</p>
         </div>
       </div>
@@ -31,19 +76,15 @@ function MembersDashboard() {
       <div className="members-stats">
         <div className="members-stat-card">
           <span>Total Members</span>
-          <strong>{memberStats.totalMembers}</strong>
+          <strong>{totalMembers}</strong>
         </div>
         <div className="members-stat-card">
-          <span>Online Members</span>
-          <strong>{memberStats.onlineMembers}</strong>
+          <span>Core Members</span>
+          <strong>{coreMembers}</strong>
         </div>
         <div className="members-stat-card">
-          <span>Teams</span>
-          <strong>{memberStats.totalTeams}</strong>
-        </div>
-        <div className="members-stat-card">
-          <span>Event Registrations</span>
-          <strong>{memberStats.totalEventsRegistered}</strong>
+          <span>Admins</span>
+          <strong>{admins}</strong>
         </div>
       </div>
 
@@ -62,20 +103,42 @@ function MembersDashboard() {
               onChange={(event) => setSearchTerm(event.target.value)}
             />
 
-            <select
-              value={selectedTeam}
-              onChange={(event) => setSelectedTeam(event.target.value)}
-            >
-              <option value="All">All Teams</option>
-              {[...new Set(members.map((m) => m.team))].map((team) => (
-                <option key={team} value={team}>{team}</option>
-              ))}
+            <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)}>
+              <option value="All">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="leader">Leader</option>
+              <option value="core-member">Core Member</option>
+              <option value="user">User</option>
             </select>
           </div>
         </div>
 
-        <MemberList members={filteredMembers} />
+        <MemberList 
+          members={filteredMembers} 
+          onRoleSelect={handleRoleSelect} 
+          isAdmin={sessionStorage.getItem('userRole')?.toLowerCase() === 'admin'}
+        />
       </section>
+
+      {/* 🔥 CUSTOM CONFIRMATION MODAL */}
+      {confirmModal.isOpen && (
+        <div className="confirm-overlay" onClick={() => setConfirmModal({ isOpen: false, member: null, newRole: "" })}>
+          <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Change Role</h3>
+            <p>
+              Are you sure you want to change <strong>{confirmModal.member.username}</strong>'s role from <strong>{confirmModal.member.role}</strong> to <strong>{confirmModal.newRole}</strong>?
+            </p>
+            <div className="confirm-actions">
+              <button className="btn-confirm-cancel" onClick={() => setConfirmModal({ isOpen: false, member: null, newRole: "" })}>
+                Cancel
+              </button>
+              <button className="btn-confirm-yes" onClick={confirmRoleChange}>
+                Yes, Change Role
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
