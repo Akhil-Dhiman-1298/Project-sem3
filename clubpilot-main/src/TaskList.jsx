@@ -1,6 +1,6 @@
 import TaskCard from "./TaskCard";
 
-function TaskList({ tasks, onDelete, onEdit }) {
+function TaskList({ tasks, onDelete, onEdit, onComplete }) {
     if (tasks.length === 0) {
         return (
             <div className="no-tasks">
@@ -19,6 +19,7 @@ function TaskList({ tasks, onDelete, onEdit }) {
                     task={task}
                     onDelete={onDelete}
                     onEdit={onEdit}
+                    onComplete={onComplete} // 🔥 YEH LINE MISSING THI
                 />
             ))}
         </div>

@@ -185,3 +185,4 @@ function LoginPage({ onLogin, goToSignUp }) {
 }
 
 export default LoginPage;
+

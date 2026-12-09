@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import './EventPage.css';
 import { useTheme } from './ThemeContext';
@@ -60,7 +61,6 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
   const [qrEvent, setQrEvent] = useState(null);
   const [now, setNow] = useState(new Date());
 
-  // 🔥 REEL SPECIFIC STATES
   const [reelFilter, setReelFilter] = useState('all');
   const [jumpToEventId, setJumpToEventId] = useState('');
   const reelContainerRef = useRef(null);
@@ -151,7 +151,6 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
     return 0;
   });
 
-  // 🔥 Events filtered specifically for Reel View
   const reelEvents = sortedEvents.filter(e => reelFilter === 'all' || fixEventStatus(e) === reelFilter);
 
   const totalEvents = events.length;
@@ -183,15 +182,8 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
     return sortedEvents.filter(e => e.date === dateStr);
   };
 
-  const prevMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
-    setSelectedDate(null);
-  };
-
-  const nextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
-    setSelectedDate(null);
-  };
+  const prevMonth = () => { setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)); setSelectedDate(null); };
+  const nextMonth = () => { setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1)); setSelectedDate(null); };
 
   const deleteEvent = async (id) => {
     try {
@@ -226,7 +218,7 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
     setConfirmModal(false);
 
     try {
-      await fetch(`http://localhost:5000/api/events/${id}`, {
+      const res = await fetch(`http://localhost:5000/api/events/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -234,6 +226,13 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
           status: event.status
         })
       });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setShowPlaneAnim(false);
+        showAlert(data.error || 'Could not register. Event might be full.', 'Registration Failed');
+        return;
+      }
 
       setTimeout(() => {
         if (onRefresh) onRefresh();
@@ -244,7 +243,7 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
 
     } catch (err) {
       setShowPlaneAnim(false);
-      showAlert('Participation failed', 'Error');
+      showAlert('Participation failed. Server error.', 'Error');
     }
   };
 
@@ -478,6 +477,7 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
 
         setShowForm(false);
         setNewEvent({ title: '', date: '', startTime: '', endTime: '', venue: '', description: '', status: 'upcoming', category: 'tech', capacity: 50, participants: 0 });
+        showAlert('Event created successfully! Notifications sent to all users.', 'Event Created 🎉');
       } else {
         showAlert(data.error || 'Database save failed', 'Error');
       }
@@ -766,7 +766,7 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
           <span className="empty-icon">📭</span>
           <h3>No Events Found</h3>
           <p>Try adjusting your search or filters.</p>
-        </div>
+                  </div>
       ) : viewMode === 'list' ? (
         <div className="events-grid">
           {sortedEvents.map((event) => {
@@ -913,7 +913,6 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
         /* 🔥 INSTAGRAM REEL VIEW START 🔥 */
         <div className="reel-wrapper" ref={reelContainerRef}>
           
-          {/* Jump to Event Dropdown */}
           <div className="reel-jump-container">
             <select 
               className="reel-jump-select"
@@ -933,7 +932,6 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
             </select>
           </div>
 
-          {/* Filter Tabs */}
           <div className="reel-tabs-container">
             {['all', 'upcoming', 'ongoing', 'completed', 'cancelled'].map(tab => (
                <button 
@@ -999,10 +997,7 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
                     )}
                   </div>
 
-                  {/* 🔥 SIDE ACTIONS: Heart hamesha dikhega, par disabled ho sakta hai */}
                   <div className="reel-side-actions">
-                    
-                    {/* Simple Status Badge */}
                     <span className={`reel-status-pill ${actualStatus}`}>
                       {actualStatus}
                     </span>

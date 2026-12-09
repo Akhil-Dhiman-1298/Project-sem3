@@ -3285,9 +3285,6 @@
   text-transform: uppercase;
   color: #ffffff;
   border: 1px solid rgba(255,255,255,0.3);
-  margin-bottom: 8px; 
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  backdrop-filter: blur(10px);
 }
 
 .reel-status-pill.upcoming { background: rgba(91, 61, 246, 0.95); } 
@@ -3427,8 +3424,8 @@
 .reel-tabs-container {
   position: absolute !important;
   top: 80px !important; /* Jump Dropdown ke thoda neeche */
-  left: 25px !important;
-  right: auto !important;
+  right: 25px !important;
+  left: auto !important;
   z-index: 100 !important;
   display: flex !important;
   gap: 8px !important;

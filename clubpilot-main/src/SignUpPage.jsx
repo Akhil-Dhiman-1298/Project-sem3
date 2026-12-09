@@ -8,8 +8,8 @@ function SignUpPage({ onSignUp, goToLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  // ✅ Errors State
   const [errors, setErrors] = useState({ 
     username: '', 
     email: '', 
@@ -18,49 +18,54 @@ function SignUpPage({ onSignUp, goToLogin }) {
     general: '' 
   });
 
-  const handleSignUp = (e) => {
-    if (e) e.preventDefault(); // ✅ Reload roko
+  const handleSignUp = async (e) => {
+    if (e) e.preventDefault();
 
-    // ✅ Validation
     let newErrors = { username: '', email: '', password: '', confirmPassword: '', general: '' };
     let hasError = false;
 
-    if (!username.trim()) {
-      newErrors.username = 'Username is required';
-      hasError = true;
-    }
-    if (!email.trim()) {
-      newErrors.email = 'Email is required';
-      hasError = true;
-    }
-    if (!password.trim()) {
-      newErrors.password = 'Password is required';
-      hasError = true;
-    }
-    if (!confirmPassword.trim()) {
-      newErrors.confirmPassword = 'Confirm Password is required';
-      hasError = true;
-    }
+    if (!username.trim()) { newErrors.username = 'Username is required'; hasError = true; }
+    if (!email.trim()) { newErrors.email = 'Email is required'; hasError = true; }
+    if (!password.trim()) { newErrors.password = 'Password is required'; hasError = true; }
+    if (!confirmPassword.trim()) { newErrors.confirmPassword = 'Confirm Password is required'; hasError = true; }
 
-    if (hasError) {
-      setErrors(newErrors);
-      return;
-    }
+    if (hasError) { setErrors(newErrors); return; }
 
     if (password !== confirmPassword) {
       setErrors({ ...newErrors, confirmPassword: 'Passwords do not match' });
       return;
     }
 
-    // Agar sab sahi hai
     setErrors({ username: '', email: '', password: '', confirmPassword: '', general: '' });
-    onSignUp('user');
+    setLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:5000/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, email, role: 'user' })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrors({ ...newErrors, general: data.error || 'Signup failed' });
+        setLoading(false);
+        return;
+      }
+
+      onSignUp('user', data.userId || data.id); 
+
+    } catch (err) {
+      console.error(err);
+      setErrors({ ...newErrors, general: 'Server error. Backend is offline.' });
+      setLoading(false);
+    }
   };
 
   return (
     <div className={`login-page ${darkMode ? 'dark-mode' : ''}`}>
       <div className="login-shell">
-
         <div className="login-intro">
           <div className="login-intro-content" data-aos="fade-up" data-aos-delay="150">
             <div className="login-wordmark">
@@ -76,7 +81,6 @@ function SignUpPage({ onSignUp, goToLogin }) {
           </div>
         </div>
 
-        {/* ✅ Form tag me convert kiya */}
         <form className="login-card" onSubmit={handleSignUp} data-aos="fade-left" data-aos-duration="1000">
           <div className="login-card-header">
             <p className="login-kicker">GET STARTED</p>
@@ -84,84 +88,54 @@ function SignUpPage({ onSignUp, goToLogin }) {
             <p>Fill in your details to join ClubPilot.</p>
           </div>
 
-          {/* Username */}
           <input
-            id="username"
             type="text"
             placeholder="Username"
             value={username}
-            onChange={(e) => {
-              setUsername(e.target.value);
-              if (errors.username) setErrors({ ...errors, username: '' });
-            }}
+            onChange={(e) => { setUsername(e.target.value); if (errors.username) setErrors({ ...errors, username: '' }); }}
             className={errors.username ? 'input-error' : ''}
             style={{ marginTop: '16px' }}
           />
-          <div className="error-space">
-            {errors.username && <span className="error-text">{errors.username}</span>}
-          </div>
+          <div className="error-space">{errors.username && <span className="error-text">{errors.username}</span>}</div>
 
-          {/* Email */}
           <input
-            id="email"
             type="email"
             placeholder="Email"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (errors.email) setErrors({ ...errors, email: '' });
-            }}
+            onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors({ ...errors, email: '' }); }}
             className={errors.email ? 'input-error' : ''}
           />
-          <div className="error-space">
-            {errors.email && <span className="error-text">{errors.email}</span>}
-          </div>
+          <div className="error-space">{errors.email && <span className="error-text">{errors.email}</span>}</div>
 
-          {/* Password */}
           <input
-            id="password"
             type="password"
             placeholder="Password"
             value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (errors.password) setErrors({ ...errors, password: '' });
-            }}
+            onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors({ ...errors, password: '' }); }}
             className={errors.password ? 'input-error' : ''}
           />
-          <div className="error-space">
-            {errors.password && <span className="error-text">{errors.password}</span>}
-          </div>
+          <div className="error-space">{errors.password && <span className="error-text">{errors.password}</span>}</div>
 
-          {/* Confirm Password */}
           <input
-            id="confirmPassword"
             type="password"
             placeholder="Confirm Password"
             value={confirmPassword}
-            onChange={(e) => {
-              setConfirmPassword(e.target.value);
-              if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: '' });
-            }}
+            onChange={(e) => { setConfirmPassword(e.target.value); if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: '' }); }}
             className={errors.confirmPassword ? 'input-error' : ''}
           />
-          <div className="error-space">
-            {errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}
+          <div className="error-space">{errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}</div>
+
+          <div style={{ minHeight: '40px', display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
+             {errors.general && <div className="general-error-box" style={{ width: '100%', margin: 0 }}>{errors.general}</div>}
           </div>
 
-          <button className="login-submit" type="submit">
-            Sign Up <span>→</span>
+          <button className="login-submit" type="submit" disabled={loading}>
+            {loading ? 'Signing Up...' : 'Sign Up'} <span>→</span>
           </button>
 
           <div className="login-footer">
-            <p>
-              Already have an account?{' '}
-              <a href="#" onClick={(e) => { e.preventDefault(); goToLogin(); }}>
-                Login
-              </a>
-            </p>
+            <p>Already have an account? <a href="#" onClick={(e) => { e.preventDefault(); goToLogin(); }}>Login</a></p>
           </div>
-
         </form>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import './clubpilot.css';
+import './App.css';
 import AdminDashboard from './Admin/AdminDashboard';
 import { AdminProvider } from './Admin/AdminContext';
 import ProfilePage from './ProfilePage';
@@ -30,11 +31,12 @@ import { initialTasks } from './Members/data/taskData';
 import Analytics from './Analytics';
 import { useTheme } from './ThemeContext'; 
 import { eventsReducer, initialEventsState } from './eventsReducer';
+import { NotificationProvider } from './NotificationContext';
 
 const PROTECTED_PATHS = ['/events', '/tasks', '/members', '/analytics', '/profile', '/member/dashboard', '/member/club', '/member/tasks', '/member/events', '/admin'];
 const isProtectedPath = (p) => /^\/events\/\d+$/.test(p) || PROTECTED_PATHS.includes(p);
 
-function App() {
+function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
@@ -66,8 +68,20 @@ function App() {
     }
   };
 
+  const fetchTasks = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/tasks');
+      if (!res.ok) throw new Error("Failed to fetch tasks");
+      const data = await res.json();
+      if (Array.isArray(data)) setTasks(data);
+    } catch (err) {
+      console.error("🔥 TASKS FETCH ERROR:", err.message);
+    }
+  };
+
   useEffect(() => {
     fetchEvents();
+    fetchTasks();
     window.addEventListener('focus', fetchEvents);
     return () => window.removeEventListener('focus', fetchEvents);
   }, []);
@@ -175,21 +189,17 @@ function App() {
     );
   }
 
-  // 🔥 YAHAN FIX HAI: EventDetailPage ko 'event' object pass kar rahe hain, 'eventId' nahi
   if (isEventDetail) {
-    const selectedEvent = events.find(e => String(e.id) === String(selectedEventId));
     return (
       <div className={darkMode ? "main-layout dark" : "main-layout"}>
         <EventSidebar goToLanding={goToLanding} goToProfile={goToProfile} role={role} goToLogin={goToLogin} goToTasks={goToTasks} goToMembers={goToMembers} goToAdmin={goToAdmin} />
         <div className="content-area" style={{ paddingTop: '0px' }}>
           <EventDetailPage 
-            event={selectedEvent} 
             eventId={selectedEventId} 
             onBack={goToEvents} 
             role={role} 
             currentMemberId={currentMemberId} 
             dispatch={dispatch} 
-            onRefresh={fetchEvents} 
           />
         </div>
       </div>
@@ -224,7 +234,7 @@ function App() {
       <div className={darkMode ? "main-layout dark" : "main-layout"}>
         <TaskSidebar goToLanding={goToLanding} goToProfile={goToProfile} role={role} goToLogin={goToLogin} goToEvents={goToEvents} goToMembers={goToMembers} goToAdmin={goToAdmin} />
         <div className="content-area" style={{ paddingTop: '0px' }}>
-          <TaskPage role={role} tasks={tasks} setTasks={setTasks} />
+          <TaskPage role={role} tasks={tasks} setTasks={setTasks} currentMemberId={currentMemberId} onRefresh={fetchTasks} />
         </div>
       </div>
     );
@@ -276,4 +286,10 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <NotificationProvider>
+      <AppContent />
+    </NotificationProvider>
+  );
+}
