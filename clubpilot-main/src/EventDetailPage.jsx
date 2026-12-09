@@ -129,20 +129,33 @@ function EventDetailPage({ eventId, onBack, role, currentMemberId, dispatch }) {
 
   const ticketUrl = `${window.location.origin}/events/${event.id}`;
 
+  // 🔥 TRIGGER ERROR HANDLING for Register
   const handleRegister = async () => {
     if (actualStatus !== "upcoming") return;
     if (participants >= capacity) return;
     if (isRegistered) return;
 
     try {
-      await fetch(`http://localhost:5000/api/events/${event.id}`, {
+      const res = await fetch(`http://localhost:5000/api/events/${event.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ add_participant: userId }) 
       });
+      
+      const data = await res.json();
+      if (!res.ok) {
+        setAlertHeading("Registration Failed");
+        setAlertText(data.error || "Could not register. Event might be full.");
+        setIsAlertVisible(true);
+        return;
+      }
+      
       fetchEventData(); 
     } catch (err) {
       console.error(err);
+      setAlertHeading("Error");
+      setAlertText("Server error. Please try again.");
+      setIsAlertVisible(true);
     }
   };
 
@@ -559,6 +572,20 @@ function EventDetailPage({ eventId, onBack, role, currentMemberId, dispatch }) {
                 }}
               >
                 Verify & Send Request
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isAlertVisible && (
+        <div className="confirm-overlay" onClick={() => setIsAlertVisible(false)}>
+          <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>{alertHeading}</h3>
+            <p>{alertText}</p>
+            <div className="confirm-actions">
+              <button className="btn-confirm-yes" onClick={() => setIsAlertVisible(false)}>
+                OK
               </button>
             </div>
           </div>

@@ -292,12 +292,37 @@ app.get('/api/events/:id', (req, res) => {
   });
 });
 
+// 🔥 EVENT CREATE + NOTIFICATION TO ALL USERS
 app.post('/api/events', (req, res) => {
   const { title, date, time, venue, description, status, category, capacity, created_by } = req.body;
   const creatorId = created_by || 1; 
-  db.query('INSERT INTO events (title, date, time, venue, description, status, category, capacity, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [title, date, time, venue, description, status, category, capacity, creatorId], (err, result) => {
+  
+  const sql = 'INSERT INTO events (title, date, time, venue, description, status, category, capacity, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+  
+  db.query(sql, [title, date, time, venue, description, status, category, capacity, creatorId], (err, result) => {
     if (err) return res.status(500).json({ error: err.message });
-    res.json({ success: true, id: result.insertId });
+    
+    const newEventId = result.insertId;
+
+    // Sabhi normal users ko notification bhejo
+    db.query('SELECT id FROM users WHERE role = "user"', (err, users) => {
+      if (!err && users.length > 0) {
+        const values = users.map(u => [
+          u.id, 
+          'event', 
+          'New Event Created', 
+          `A new event "${title}" has been scheduled on ${date}. Register now!`, 
+          `/events`
+        ]);
+        
+        const notifSql = 'INSERT INTO notifications (user_id, type, title, message, link) VALUES ?';
+        db.query(notifSql, [values], (notifErr) => {
+          if (notifErr) console.error("Bulk Notification Error:", notifErr);
+        });
+      }
+    });
+
+    res.json({ success: true, id: newEventId });
   });
 });
 
