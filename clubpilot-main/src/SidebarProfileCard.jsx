@@ -1,9 +1,8 @@
 import React from 'react';
 
-function SidebarProfileCard({ goToProfile, role, username }) {
+function SidebarProfileCard({ goToProfile, role, username, profilePic }) {
   let displayName = username;
   
-  // ✅ Agar username nahi mila, toh role ke hisaab se naam do
   if (!displayName) {
     if (role === 'admin') displayName = 'Admin';
     else if (role === 'leader') displayName = 'Leader';
@@ -12,7 +11,6 @@ function SidebarProfileCard({ goToProfile, role, username }) {
     else displayName = 'Guest';
   }
 
-  // Agar username hai (jaise user1, admin) toh usko capitalize karo
   if (displayName === 'admin') displayName = 'Admin';
   else if (displayName === 'leader') displayName = 'Leader';
   else if (displayName.includes('user')) {
@@ -22,7 +20,6 @@ function SidebarProfileCard({ goToProfile, role, username }) {
   }
 
   const initial = displayName.charAt(0).toUpperCase();
-  
   const roleDisplay = role ? role.toUpperCase().replace('-', ' ') : 'GUEST';
   const roleClass = role ? `role-${role.toLowerCase()}` : 'role-guest';
 
@@ -31,9 +28,14 @@ function SidebarProfileCard({ goToProfile, role, username }) {
       
       {/* Avatar Section */}
       <div className="spc-avatar-wrapper">
-        <div className={`spc-avatar ${roleClass}`}>
-          {initial}
-        </div>
+        {/* 🔥 FIX: Agar profilePic hai toh image dikhao, warna Initial */}
+        {profilePic ? (
+          <img src={profilePic} alt="Profile" className="spc-avatar-img" />
+        ) : (
+          <div className={`spc-avatar ${roleClass}`}>
+            {initial}
+          </div>
+        )}
         <span className="spc-online-dot"></span>
       </div>
 

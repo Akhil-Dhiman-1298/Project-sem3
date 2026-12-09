@@ -843,23 +843,26 @@
 /* ====== MODALS ====== */
 .profile-modal-overlay {
   position: fixed;
-  inset: 0;
+  top: 0; left: 0; right: 0; bottom: 0;
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
+  z-index: 2000;
+  padding: 20px; /* Side se thoda gap */
 }
 
 .profile-modal-box {
   background: white;
-  padding: 30px;
   border-radius: 16px;
-  width: 90%;
-  max-width: 420px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-  animation: modalFadeIn 0.3s ease;
+  padding: 24px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh; /* 🔥 Screen ki 90% height lega */
+  overflow-y: auto; /* 🔥 Agar form lamba ho toh andar scroll hoga */
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  position: relative;
 }
 
 @keyframes modalFadeIn {
@@ -1103,3 +1106,26 @@
 .profile-page.dark-mode .info-label { color: #94a3b8; }
 .profile-page.dark-mode .info-value { color: #ffffff; }
 .profile-page.dark-mode .divider-line { background: #2a3348; }
+
+.main-layout.dark .custom-popup {
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+.main-layout.dark .custom-popup h3 {
+  color: #ffffff;
+}
+.main-layout.dark .custom-popup p {
+  color: #cbd5e1;
+}
+
+/* Popup Dark Mode Fix */
+.popup-dark {
+  background: #1e293b !important;
+  border: 1px solid #334155 !important;
+}
+.popup-dark h3 {
+  color: #ffffff !important;
+}
+.popup-dark p {
+  color: #cbd5e1 !important;
+}

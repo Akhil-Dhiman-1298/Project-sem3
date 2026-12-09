@@ -17,7 +17,7 @@ const db = mysql.createPool({
   queueLimit: 0
 });
 
-// 🔥 BACKGROUND TIMER (Status Update)
+// 🔥 BACKGROUND TIMER
 setInterval(() => {
   const now = new Date();
   const currentTimeMs = now.getTime(); 
@@ -34,8 +34,7 @@ setInterval(() => {
       let dateStr = ev.date;
       if (ev.date instanceof Date) {
         dateStr = `${ev.date.getFullYear()}-${String(ev.date.getMonth() + 1).padStart(2, '0')}-${String(ev.date.getDate()).padStart(2, '0')}`;
-      } 
-      else if (typeof ev.date === 'string' && ev.date.includes('T')) {
+      } else if (typeof ev.date === 'string' && ev.date.includes('T')) {
         dateStr = ev.date.split('T')[0];
       }
       const startTime = new Date(`${dateStr}T${startStr}:00`).getTime();
@@ -49,9 +48,8 @@ setInterval(() => {
 }, 10000); 
 
 // ==========================================
-// 🔥 AUTHENTICATION (LOGIN / SIGNUP)
+// 🔥 AUTHENTICATION
 // ==========================================
-
 app.post('/api/login', (req, res) => {
   const { username, password } = req.body;
   db.query('SELECT id, username, role, member_id FROM users WHERE username = ? AND password = ?', [username, password], (err, results) => {
@@ -74,10 +72,10 @@ app.post('/api/signup', (req, res) => {
 });
 
 // ==========================================
-// 🔥 PROFILE API
+// 🔥 PROFILE & PASSWORD API
 // ==========================================
 app.get('/api/users/:id', (req, res) => {
-  db.query('SELECT id, username, role, email, phone, bio FROM users WHERE id = ?', [req.params.id], (err, results) => {
+  db.query('SELECT id, username, role, email, phone, bio, location, profile_pic FROM users WHERE id = ?', [req.params.id], (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
     if (results.length === 0) return res.status(404).json({ error: 'User not found' });
     res.json(results[0]);
@@ -85,11 +83,30 @@ app.get('/api/users/:id', (req, res) => {
 });
 
 app.put('/api/users/:id', (req, res) => {
-  const { email, phone, bio } = req.body;
-  const sql = 'UPDATE users SET email = ?, phone = ?, bio = ? WHERE id = ?';
-  db.query(sql, [email, phone, bio, req.params.id], (err) => {
+  const { email, phone, bio, location, profile_pic } = req.body;
+  const sql = 'UPDATE users SET email = ?, phone = ?, bio = ?, location = ?, profile_pic = ? WHERE id = ?';
+  db.query(sql, [email, phone, bio, location, profile_pic, req.params.id], (err) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json({ success: true });
+  });
+});
+
+app.put('/api/users/:id/password', (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const userId = req.params.id;
+
+  db.query('SELECT password FROM users WHERE id = ?', [userId], (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (results.length === 0) return res.status(404).json({ error: 'User not found' });
+
+    if (results[0].password !== currentPassword) {
+      return res.status(400).json({ error: 'Incorrect current password' });
+    }
+
+    db.query('UPDATE users SET password = ? WHERE id = ?', [newPassword, userId], (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ success: true });
+    });
   });
 });
 
@@ -115,7 +132,7 @@ app.patch('/api/members/:id/role', (req, res) => {
 });
 
 // ==========================================
-// 🔥 TASKS API (FIXED)
+// 🔥 TASKS API
 // ==========================================
 app.get('/api/tasks', (req, res) => {
   db.query('SELECT * FROM tasks ORDER BY created_at DESC', (err, results) => {
@@ -126,8 +143,6 @@ app.get('/api/tasks', (req, res) => {
 
 app.post('/api/tasks', (req, res) => {
   const { title, description, assigned_to, due_date, status } = req.body;
-  
-  // 🔥 FIX: assigned_to Number me convert karo warna notification insert fail hoga
   const numericAssignee = assigned_to ? Number(String(assigned_to).replace(/\D/g, '')) : null;
   
   const sql = 'INSERT INTO tasks (title, description, assigned_to, due_date, status) VALUES (?, ?, ?, ?, ?)';
@@ -137,7 +152,6 @@ app.post('/api/tasks', (req, res) => {
       return res.status(500).json({ error: err.message });
     }
     
-    // Notification insert
     if (numericAssignee) {
       const notifSql = `INSERT INTO notifications (user_id, type, title, message, link) VALUES (?, 'task', 'New Task Assigned', ?, '/tasks')`;
       db.query(notifSql, [numericAssignee, `You have been assigned a new task: ${title}`], (notifErr) => {
@@ -161,30 +175,6 @@ app.delete('/api/tasks/:id', (req, res) => {
   db.query('DELETE FROM tasks WHERE id = ?', [req.params.id], (err) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json({ success: true });
-  });
-});
-
-// ==========================================
-// 🔥 ADMIN STATS & LOGS
-// ==========================================
-app.get('/api/admin/stats', (req, res) => {
-  const stats = {};
-  db.query('SELECT COUNT(*) AS total_members FROM users WHERE role != "guest"', (err, members) => {
-    if (!err) stats.members = members[0].total_members;
-    db.query('SELECT COUNT(*) AS total_events FROM events', (err, events) => {
-      if (!err) stats.events = events[0].total_events;
-      db.query('SELECT COUNT(*) AS total_tasks FROM tasks', (err, tasks) => {
-        if (!err) stats.tasks = tasks[0].total_tasks;
-        res.json(stats);
-      });
-    });
-  });
-});
-
-app.get('/api/admin/logs', (req, res) => {
-  db.query('SELECT * FROM notifications ORDER BY created_at DESC LIMIT 50', (err, results) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(results);
   });
 });
 
@@ -216,6 +206,30 @@ app.patch('/api/notifications/:id/read', (req, res) => {
   db.query('UPDATE notifications SET is_read = TRUE WHERE id = ?', [req.params.id], (err) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json({ success: true });
+  });
+});
+
+// ==========================================
+// 🔥 ADMIN STATS & LOGS
+// ==========================================
+app.get('/api/admin/stats', (req, res) => {
+  const stats = {};
+  db.query('SELECT COUNT(*) AS total_members FROM users WHERE role != "guest"', (err, members) => {
+    if (!err) stats.members = members[0].total_members;
+    db.query('SELECT COUNT(*) AS total_events FROM events', (err, events) => {
+      if (!err) stats.events = events[0].total_events;
+      db.query('SELECT COUNT(*) AS total_tasks FROM tasks', (err, tasks) => {
+        if (!err) stats.tasks = tasks[0].total_tasks;
+        res.json(stats);
+      });
+    });
+  });
+});
+
+app.get('/api/admin/logs', (req, res) => {
+  db.query('SELECT * FROM notifications ORDER BY created_at DESC LIMIT 50', (err, results) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(results);
   });
 });
 

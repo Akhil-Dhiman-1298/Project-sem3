@@ -38,6 +38,7 @@ function MemberSidebar({ goToHome, goToCoreMember, goToCoreClub, goToTasks, goTo
           goToProfile={goToProfile} 
           role="core-member" 
           username={sessionStorage.getItem('username')} 
+          profilePic={sessionStorage.getItem('profilePic')}
         />
       </div>
 

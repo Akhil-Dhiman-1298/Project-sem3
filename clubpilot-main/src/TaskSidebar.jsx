@@ -48,6 +48,7 @@ function TaskSidebar({ goToLanding, goToProfile, role, goToLogin, goToEvents, go
             goToProfile={goToProfile} 
             role={role} 
             username={sessionStorage.getItem('username')} 
+            profilePic={sessionStorage.getItem('profilePic')}
           />
           <NotificationBell role={role} />
         </div>

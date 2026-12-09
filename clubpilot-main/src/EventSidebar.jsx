@@ -47,6 +47,7 @@ function EventSidebar({ goToLanding, goToProfile, role, goToLogin, goToTasks, go
             goToProfile={goToProfile} 
             role={role} 
             username={sessionStorage.getItem('username')} 
+            profilePic={sessionStorage.getItem('profilePic')}
           />
           <NotificationBell role={role} />
         </div>
