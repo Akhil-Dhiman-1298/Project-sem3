@@ -14,6 +14,14 @@ function TaskPage({ role, tasks, setTasks, currentMemberId, onRefresh }) {
   const [localTasks, setLocalTasks] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // State for the custom popup
+  const [confirmState, setConfirmState] = useState({ 
+    isOpen: false, 
+    title: "", 
+    message: "", 
+    action: null 
+  });
+
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -98,45 +106,60 @@ function TaskPage({ role, tasks, setTasks, currentMemberId, onRefresh }) {
     }
   };
 
-  const deleteTask = async (id) => {
-    if (!window.confirm("Delete this task?")) return;
-    try {
-      await fetch(`http://localhost:5000/api/tasks/${id}`, { method: 'DELETE' });
-      await fetchTasks();
-    } catch (err) {
-      console.error(err);
-    }
+  // 1. REPLACED WINDOW.CONFIRM WITH CUSTOM POPUP
+  const deleteTask = (id) => {
+    setConfirmState({
+      isOpen: true,
+      title: "Delete Task",
+      message: "Are you sure you want to permanently delete this task?",
+      action: async () => {
+        setConfirmState({ isOpen: false, title: "", message: "", action: null });
+        try {
+          await fetch(`http://localhost:5000/api/tasks/${id}`, { method: 'DELETE' });
+          await fetchTasks();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    });
   };
 
-  const markAsCompleted = async (task) => {
-    if (!window.confirm("Are you sure you want to mark this task as completed?")) return;
-    
-    try {
-      const res = await fetch(`http://localhost:5000/api/tasks/${task.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: task.title,
-          description: task.description,
-          priority: task.priority,
-          status: 'Completed',
-          due_date: task.deadline || null,
-          assigned_to: task.assigned_to,
-          requesting_user: currentUsername,
-          requesting_role: role
-        })
-      });
+  // 2. REPLACED WINDOW.CONFIRM WITH CUSTOM POPUP
+  const markAsCompleted = (task) => {
+    setConfirmState({
+      isOpen: true,
+      title: "Complete Task",
+      message: "Are you sure you want to mark this task as completed?",
+      action: async () => {
+        setConfirmState({ isOpen: false, title: "", message: "", action: null });
+        try {
+          const res = await fetch(`http://localhost:5000/api/tasks/${task.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: task.title,
+              description: task.description,
+              priority: task.priority,
+              status: 'Completed',
+              due_date: task.deadline || null,
+              assigned_to: task.assigned_to,
+              requesting_user: currentUsername,
+              requesting_role: role
+            })
+          });
 
-      if (!res.ok) {
-        const errorData = await res.json();
-        alert(errorData.error || "Failed to update task");
-        return;
+          if (!res.ok) {
+            const errorData = await res.json();
+            alert(errorData.error || "Failed to update task");
+            return;
+          }
+
+          await fetchTasks();
+        } catch (err) {
+          console.error(err);
+        }
       }
-
-      await fetchTasks();
-    } catch (err) {
-      console.error(err);
-    }
+    });
   };
 
   const editTask = (task) => {
@@ -170,12 +193,11 @@ function TaskPage({ role, tasks, setTasks, currentMemberId, onRefresh }) {
     setEditingTask(null);
   };
 
-  // 🔥 FILTER: Agar user hai, toh sirf uske tasks dikhao
   const userFilteredTasks = localTasks.filter(task => {
     if (role === 'user') {
       return task.assigned_to === currentUsername;
     }
-    return true; // Admin/Leader sab dekhe
+    return true; 
   });
 
   const filteredTasks = userFilteredTasks.filter((task) => {
@@ -225,7 +247,6 @@ function TaskPage({ role, tasks, setTasks, currentMemberId, onRefresh }) {
             />
           </div>
 
-          {/* 🔥 SIRF ADMIN AUR LEADER KE LIYE CREATE BUTTON */}
           {(role === 'admin' || role === 'leader') && (
             <button className="create-task-btn" onClick={openCreateForm}>
               <i className="fa-solid fa-plus"></i> Create Task
@@ -303,6 +324,122 @@ function TaskPage({ role, tasks, setTasks, currentMemberId, onRefresh }) {
           editingTask={editingTask}
         />
       )}
+
+      {/* CUSTOM POPUP DIRECTLY INSIDE TASK PAGE */}
+      {confirmState.isOpen && (
+        <div className="confirm-overlay" onClick={() => setConfirmState({ ...confirmState, isOpen: false })}>
+          <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>{confirmState.title}</h3>
+            <p>{confirmState.message}</p>
+            <div className="confirm-actions">
+              <button 
+                className="btn-confirm-cancel" 
+                onClick={() => setConfirmState({ ...confirmState, isOpen: false })}
+              >
+                Cancel
+              </button>
+              <button className="btn-confirm-yes" onClick={confirmState.action}>
+                Yes, Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CUSTOM POPUP CSS (COPIED FROM EVENT PAGE) */}
+      <style>{`
+        .confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .confirm-modal {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: modalPopIn 0.2s ease-out;
+        }
+        @keyframes modalPopIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .confirm-modal h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 8px;
+        }
+        .confirm-modal p {
+            color: #64748B;
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .btn-confirm-cancel {
+            padding: 10px 24px;
+            background: #F1F5F9;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #64748B;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-confirm-cancel:hover {
+            background: #E2E8F0;
+        }
+        .btn-confirm-yes {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #10B981, #059669);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-confirm-yes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+        /* Dark Mode Support */
+        .main-layout.dark .confirm-modal {
+            background: #1e293b;
+        }
+        .main-layout.dark .confirm-modal h3 {
+            color: white;
+        }
+        .main-layout.dark .confirm-modal p {
+            color: #94a3b8;
+        }
+        .main-layout.dark .btn-confirm-cancel {
+            background: #334155;
+            color: #94a3b8;
+        }
+        .main-layout.dark .btn-confirm-cancel:hover {
+            background: #475569;
+            color: white;
+        }
+      `}</style>
     </div>
   );
 }
