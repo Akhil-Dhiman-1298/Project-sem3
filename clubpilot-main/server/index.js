@@ -17,12 +17,11 @@ const db = mysql.createPool({
   queueLimit: 0
 });
 
-// 🔥 BACKGROUND TIMER
+// BACKGROUND TIMER
 setInterval(() => {
   const now = new Date();
   const currentTimeMs = now.getTime(); 
   const selectSql = 'SELECT id, date, time, status FROM events WHERE status IN ("upcoming", "ongoing")';
-  
   db.query(selectSql, (err, events) => {
     if (err) return console.error("Timer fetch error:", err);
     events.forEach(ev => {
@@ -34,7 +33,8 @@ setInterval(() => {
       let dateStr = ev.date;
       if (ev.date instanceof Date) {
         dateStr = `${ev.date.getFullYear()}-${String(ev.date.getMonth() + 1).padStart(2, '0')}-${String(ev.date.getDate()).padStart(2, '0')}`;
-      } else if (typeof ev.date === 'string' && ev.date.includes('T')) {
+      } 
+      else if (typeof ev.date === 'string' && ev.date.includes('T')) {
         dateStr = ev.date.split('T')[0];
       }
       const startTime = new Date(`${dateStr}T${startStr}:00`).getTime();
@@ -47,11 +47,8 @@ setInterval(() => {
   });
 }, 10000); 
 
-// ==========================================
-// 🔥 AUTHENTICATION
-// ==========================================
-app.post('/api/login', (req, res) => {
-  const { username, password } = req.body;
+app.post('/api/login',(req, res)=>{
+  const {username,password}=req.body;
   db.query('SELECT id, username, role, member_id FROM users WHERE username = ? AND password = ?', [username, password], (err, results) => {
     if (err) return res.status(500).json({ error: 'Database error' });
     if (results.length === 0) return res.status(401).json({ error: 'Invalid credentials' });
@@ -71,9 +68,6 @@ app.post('/api/signup', (req, res) => {
   });
 });
 
-// ==========================================
-// 🔥 PROFILE & PASSWORD API
-// ==========================================
 app.get('/api/users/:id', (req, res) => {
   db.query('SELECT id, username, role, email, phone, bio, location, profile_pic FROM users WHERE id = ?', [req.params.id], (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -92,7 +86,7 @@ app.put('/api/users/:id', (req, res) => {
 });
 
 app.put('/api/users/:id/password', (req, res) => {
-  const { currentPassword, newPassword } = req.body;
+  const {currentPassword,newPassword}=req.body;
   const userId = req.params.id;
 
   db.query('SELECT password FROM users WHERE id = ?', [userId], (err, results) => {
@@ -110,9 +104,6 @@ app.put('/api/users/:id/password', (req, res) => {
   });
 });
 
-// ==========================================
-// 🔥 MEMBERS API
-// ==========================================
 app.get('/api/members', (req, res) => {
   db.query('SELECT id, username, role, created_at FROM users WHERE role != "guest"', (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -125,7 +116,6 @@ app.patch('/api/members/:id/role', (req, res) => {
   const userId = req.params.id;
   db.query('UPDATE users SET role = ? WHERE id = ?', [role, userId], (err) => {
     if (err) return res.status(500).json({ error: err.message });
-    
     db.query('SELECT username FROM users WHERE id = ?', [userId], (err, userRes) => {
       if (!err && userRes.length > 0) {
         const uname = userRes[0].username;
@@ -138,9 +128,6 @@ app.patch('/api/members/:id/role', (req, res) => {
   });
 });
 
-// ==========================================
-// 🔥 TASKS API
-// ==========================================
 app.get('/api/tasks', (req, res) => {
   db.query('SELECT * FROM tasks ORDER BY created_at DESC', (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -150,26 +137,22 @@ app.get('/api/tasks', (req, res) => {
 
 app.post('/api/tasks', (req, res) => {
   const { title, description, assigned_to, due_date, status, priority } = req.body;
-  
   const sql = 'INSERT INTO tasks (title, description, assigned_to, due_date, status, priority) VALUES (?, ?, ?, ?, ?, ?)';
   db.query(sql, [title, description, assigned_to || null, due_date, status || 'pending', priority || 'Medium'], (err, result) => {
     if (err) {
       console.error("Task Insert Error:", err);
       return res.status(500).json({ error: err.message });
     }
-    
     if (assigned_to) {
       const notifSql = `INSERT INTO notifications (user_id, type, title, message, link) VALUES (?, 'task', 'New Task Assigned', ?, '/tasks')`;
       db.query(notifSql, [assigned_to, `You have been assigned a new task: ${title}`]);
     }
-    
     res.json({ success: true, id: result.insertId });
   });
 });
 
 app.patch('/api/tasks/:id', (req, res) => {
   const { title, description, priority, status, due_date, assigned_to, requesting_user, requesting_role } = req.body;
-
   db.query('SELECT assigned_to FROM tasks WHERE id = ?', [req.params.id], (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
     if (results.length === 0) return res.status(404).json({ error: 'Task not found' });
@@ -186,8 +169,7 @@ app.patch('/api/tasks/:id', (req, res) => {
       UPDATE tasks
          SET title = ?, description = ?, priority = ?, status = ?,
              due_date = ?, assigned_to = ?
-       WHERE id = ?
-    `;
+       WHERE id = ?`;
 
     db.query(
       sql,
@@ -210,24 +192,13 @@ app.delete('/api/tasks/:id', (req, res) => {
   });
 });
 
-// ==========================================
-// 🔥 NOTIFICATIONS API
-// ==========================================
 app.get('/api/notifications/:userId', (req, res) => {
   const { userId } = req.params;
   const sql = `SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 20`;
   db.query(sql, [userId], (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
-    
     const formatted = results.map(n => ({
-      id: n.id, 
-      user_id: n.user_id,
-      type: n.type, 
-      title: n.title, 
-      message: n.message, 
-      link: n.link, 
-      isRead: n.is_read === 1, 
-      createdAt: n.created_at
+      id: n.id, user_id: n.user_id, type: n.type, title: n.title, message: n.message, link: n.link, isRead: n.is_read === 1, createdAt: n.created_at
     }));
     res.json(formatted);
   });
@@ -249,9 +220,6 @@ app.patch('/api/notifications/:id/read', (req, res) => {
   });
 });
 
-// ==========================================
-// 🔥 ADMIN STATS & LOGS
-// ==========================================
 app.get('/api/admin/stats', (req, res) => {
   const stats = {};
   db.query('SELECT COUNT(*) AS c FROM users WHERE role != "guest"', (err, r1) => {
@@ -274,20 +242,10 @@ app.get('/api/admin/stats', (req, res) => {
 
 app.get('/api/admin/pending-attendance', (req, res) => {
   const sql = `
-    SELECT
-      ep.event_id,
-      ep.user_id,
-      ep.attendance_status,
-      e.title       AS event_title,
-      e.date        AS event_date,
-      e.venue       AS event_venue,
-      e.category    AS event_category,
-      u.username    AS member_name,
-      u.email       AS member_email,
-      u.role        AS member_role
+    SELECT ep.event_id, ep.user_id, ep.attendance_status, e.title AS event_title, e.date AS event_date, e.venue AS event_venue, e.category AS event_category, u.username AS member_name, u.email AS member_email, u.role AS member_role
     FROM event_participants ep
     JOIN events e ON e.id = ep.event_id
-    JOIN users  u ON u.id = ep.user_id
+    JOIN users u ON u.id = ep.user_id
     WHERE ep.attendance_status = 'pending'
     ORDER BY e.date DESC
   `;
@@ -298,11 +256,7 @@ app.get('/api/admin/pending-attendance', (req, res) => {
 });
 
 app.get('/api/admin/tasks', (req, res) => {
-  const sql = `
-    SELECT t.* 
-    FROM tasks t
-    ORDER BY t.created_at DESC
-  `;
+  const sql = `SELECT t.* FROM tasks t ORDER BY t.created_at DESC`;
   db.query(sql, (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(results);
@@ -310,11 +264,7 @@ app.get('/api/admin/tasks', (req, res) => {
 });
 
 app.get('/api/admin/ongoing-events', (req, res) => {
-  const sql = `
-    SELECT id, title, date, venue, category, participants, capacity, status 
-    FROM events 
-    WHERE status = 'ongoing'
-  `;
+  const sql = `SELECT id, title, date, venue, category, participants, capacity, status FROM events WHERE status = 'ongoing'`;
   db.query(sql, (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(results);
@@ -323,26 +273,19 @@ app.get('/api/admin/ongoing-events', (req, res) => {
 
 app.post('/api/admin/workflow', (req, res) => {
   const { leader_id, type, message, deadline } = req.body;
-  
-  if (!leader_id || !message || !deadline) {
-    return res.status(400).json({ error: 'Leader, message and deadline are required' });
-  }
+  if (!leader_id || !message || !deadline) return res.status(400).json({ error: 'Leader, message and deadline are required' });
 
   db.query('SELECT username FROM users WHERE id = ?', [leader_id], (err, userRes) => {
     if (err) return res.status(500).json({ error: err.message });
-    
     const uname = userRes.length > 0 ? userRes[0].username : 'leader';
     const title = `${type} Request`;
     const description = `Admin request: ${message}`;
-    
-    const sql = `INSERT INTO tasks (title, description, assigned_to, due_date, status, priority) VALUES (?, ?, ?, ?, 'Pending', 'High')`;
+    const sql = `INSERT INTO tasks (title, description, assigned_to, due_date, status, priority, created_by) VALUES (?, ?, ?, ?, 'Pending', 'High', 'admin')`;
     
     db.query(sql, [title, description, uname, deadline], (err, result) => {
       if (err) return res.status(500).json({ error: err.message });
-      
       const notifSql = `INSERT INTO notifications (user_id, type, title, message, link) VALUES (?, 'task', 'New Admin Request', ?, '/tasks')`;
       db.query(notifSql, [uname, `Admin has requested: ${title}. Due by ${deadline}.`]);
-
       res.json({ success: true, id: result.insertId });
     });
   });
@@ -355,13 +298,9 @@ app.get('/api/admin/logs', (req, res) => {
   });
 });
 
-// ==========================================
-// 🔥 EVENTS API
-// ==========================================
 app.get('/api/events', (req, res) => {
   const sql = `
-    SELECT 
-      e.id, e.title, DATE_FORMAT(e.date, '%Y-%m-%d') AS date, e.time, e.venue, e.description, e.status, e.category, e.capacity,
+    SELECT e.id, e.title, DATE_FORMAT(e.date, '%Y-%m-%d') AS date, e.time, e.venue, e.description, e.status, e.category, e.capacity,
       (CASE WHEN e.id <= 8 THEN e.participants ELSE (SELECT COUNT(*) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status != 'rejected') END) AS participants,
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status IN ('registered', 'pending', 'attended')), JSON_ARRAY()) AS participant_names,
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status = 'attended'), JSON_ARRAY()) AS attended_by,
@@ -387,8 +326,7 @@ app.get('/api/events', (req, res) => {
 
 app.get('/api/events/:id', (req, res) => {
   const sql = `
-    SELECT 
-      e.id, e.title, DATE_FORMAT(e.date, '%Y-%m-%d') AS date, e.time, e.venue, e.description, e.status, e.category, e.capacity,
+    SELECT e.id, e.title, DATE_FORMAT(e.date, '%Y-%m-%d') AS date, e.time, e.venue, e.description, e.status, e.category, e.capacity,
       (CASE WHEN e.id <= 8 THEN e.participants ELSE (SELECT COUNT(*) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status != 'rejected') END) AS participants,
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status IN ('registered', 'pending', 'attended')), JSON_ARRAY()) AS participant_names,
       COALESCE((SELECT JSON_ARRAYAGG(CONCAT('user_', user_id)) FROM event_participants ep WHERE ep.event_id = e.id AND ep.attendance_status = 'attended'), JSON_ARRAY()) AS attended_by,
@@ -417,32 +355,17 @@ app.get('/api/events/:id', (req, res) => {
 app.post('/api/events', (req, res) => {
   const { title, date, time, venue, description, status, category, capacity, created_by } = req.body;
   const creatorId = created_by || 1; 
-  
   const sql = 'INSERT INTO events (title, date, time, venue, description, status, category, capacity, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
-  
   db.query(sql, [title, date, time, venue, description, status, category, capacity, creatorId], (err, result) => {
     if (err) return res.status(500).json({ error: err.message });
-    
     const newEventId = result.insertId;
-
-    // Send Notification using USERNAME
     db.query('SELECT username FROM users WHERE role = "user"', (err, users) => {
       if (!err && users.length > 0) {
-        const values = users.map(u => [
-          u.username, 
-          'event', 
-          'New Event Created', 
-          `A new event "${title}" has been scheduled on ${date}. Register now!`, 
-          `/events`
-        ]);
-        
+        const values = users.map(u => [u.username, 'event', 'New Event Created', `A new event "${title}" has been scheduled on ${date}. Register now!`, `/events`]);
         const notifSql = 'INSERT INTO notifications (user_id, type, title, message, link) VALUES ?';
-        db.query(notifSql, [values], (notifErr) => {
-          if (notifErr) console.error("Bulk Notification Error:", notifErr);
-        });
+        db.query(notifSql, [values], (notifErr) => { if (notifErr) console.error("Bulk Notification Error:", notifErr); });
       }
     });
-
     res.json({ success: true, id: newEventId });
   });
 });
@@ -456,29 +379,18 @@ app.put('/api/events/:id', (req, res) => {
   });
 });
 
-// 🔥 THE FIX: Event Registration with Username Notification
 app.patch('/api/events/:id', (req, res) => {
   const { id } = req.params;
-  const { add_participant, remove_participant, status, mark_attendance } = req.body;
-
-  if (status !== undefined) {
-    db.query('UPDATE events SET status = ? WHERE id = ?', [status, id]);
-  }
+  const {add_participant,remove_participant,status, mark_attendance } = req.body;
+  if (status !== undefined) { db.query('UPDATE events SET status = ? WHERE id = ?', [status, id]); }
 
   if (add_participant) {
     const numericId = String(add_participant).split('_').pop(); 
-    
-    // Fetch username based on ID
     db.query('SELECT username FROM users WHERE id = ?', [numericId], (err, userResult) => {
       if (!err && userResult.length > 0) {
         const uname = userResult[0].username;
-        
         db.query('INSERT IGNORE INTO event_participants (event_id, user_id, attendance_status) VALUES (?, ?, "registered")', [id, numericId], (err) => {
-          if (err && err.sqlState === '45000') {
-            console.log("Capacity block error:", err.sqlMessage);
-          }
-          
-          // Send notification with the actual username
+          if (err && err.sqlState === '45000') { console.log("Capacity block error:", err.sqlMessage); }
           const notifSql = `INSERT INTO notifications (user_id, type, title, message) VALUES (?, 'event', 'Event Registration', ?)`;
           db.query(notifSql, [uname, `User registered for event ID: ${id}`]);
         });
@@ -495,27 +407,21 @@ app.patch('/api/events/:id', (req, res) => {
     const numericId = String(mark_attendance).split('_').pop();
     db.query('UPDATE event_participants SET attendance_status = "pending" WHERE event_id = ? AND user_id = ?', [id, numericId]);
   }
-
   res.json({ success: true });
 });
 
-// 🔥 THE FIX: Approve Attendance with Username Notification
 app.patch('/api/events/:id/approve-attendance', (req, res) => {
   const { id } = req.params;
   const { member_id } = req.body;
   if (!member_id) return res.status(400).json({ error: 'member_id required' });
   const numericId = String(member_id).split('_').pop(); 
-  
   db.query('SELECT username FROM users WHERE id = ?', [numericId], (err, userResult) => {
     if (!err && userResult.length > 0) {
       const uname = userResult[0].username;
-      
       db.query(`UPDATE event_participants SET attendance_status = 'attended' WHERE event_id = ? AND user_id = ?`, [id, numericId], (err) => {
         if (err) return res.status(500).json({ error: 'Database error' });
-        
         const notifSql = `INSERT INTO notifications (user_id, type, title, message) VALUES (?, 'event', 'Attendance Approved', ?)`;
         db.query(notifSql, [uname, `Attendance approved for event ID: ${id}`]);
-
         res.json({ success: true });
       });
     }
@@ -555,6 +461,49 @@ app.get('/api/events-summary', (req, res) => {
     res.json(results);
   });
 });
+
+// ===== PROFILE PAGE STATS (FIXED) =====
+app.get('/api/users/:id/profile-stats', async (req, res) => {
+  const userId = req.params.id;
+  const q = db.promise();
+  const count = async (sql, params) => {
+    try {
+      const [rows] = await q.query(sql, params);
+      return rows[0].c;
+    } catch (e) { return 0; }
+  };
+
+  try {
+    const [u] = await q.query('SELECT username, role, member_id, created_at FROM users WHERE id = ?', [userId]);
+    if (u.length === 0) return res.status(404).json({ error: 'User not found' });
+    
+    const { username, role, member_id, created_at } = u[0];
+    const eventUserId = (member_id !== null && member_id !== undefined && String(member_id) !== '') ? member_id : userId;
+    const isStaff = ['admin', 'leader'].includes(String(role).toLowerCase());
+    const result = { role, memberSince: created_at, activity: [] };
+
+    if (isStaff) {
+      result.eventsOrganized = await count('SELECT COUNT(*) AS c FROM events WHERE created_by = ?', [userId]);
+      // Check both created_by and description for admin requests
+      result.tasksCreated = await count("SELECT COUNT(*) AS c FROM tasks WHERE created_by = ? OR description LIKE '%Admin request:%'", [username]);
+      
+      const [act] = await q.query("SELECT id, title, DATE_FORMAT(date, '%Y-%m-%d') AS event_date, 'organized' AS kind FROM events WHERE created_by = ? ORDER BY date DESC LIMIT 20", [userId]);
+      result.activity = act;
+    } else {
+      // Count with member_id matching exactly what events page uses
+      result.eventsJoined = await count("SELECT COUNT(*) AS c FROM event_participants WHERE user_id = ? AND attendance_status != 'rejected'", [eventUserId]);
+      result.eventsAttended = await count("SELECT COUNT(*) AS c FROM event_participants WHERE user_id = ? AND attendance_status = 'attended'", [eventUserId]);
+      result.tasksCompleted = await count("SELECT COUNT(*) AS c FROM tasks WHERE assigned_to = ? AND LOWER(status) = 'completed'", [username]);
+      
+      const [act] = await q.query(`SELECT e.id, e.title, DATE_FORMAT(e.date, '%Y-%m-%d') AS event_date, ep.attendance_status AS kind FROM event_participants ep JOIN events e ON e.id = ep.event_id WHERE ep.user_id = ? ORDER BY e.date DESC LIMIT 20`, [eventUserId]);
+      result.activity = act;
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+// ===== END PROFILE PAGE STATS =====
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`✅ Backend running on http://localhost:${PORT}`));

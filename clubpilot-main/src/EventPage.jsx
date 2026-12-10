@@ -241,7 +241,8 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
         showAlert('You have successfully participated in this event!', 'Participated 🎉');
       }, 2500);
 
-    } catch (err) {
+    } 
+    catch (err) {
       setShowPlaneAnim(false);
       showAlert('Participation failed. Server error.', 'Error');
     }
