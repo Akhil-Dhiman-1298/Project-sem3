@@ -8,6 +8,11 @@ function SignUpPage({ onSignUp, goToLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  
+  // NEW: Bio and Location states
+  const [bio, setBio] = useState('');
+  const [location, setLocation] = useState('');
+  
   const [loading, setLoading] = useState(false);
 
   const [errors, setErrors] = useState({ 
@@ -43,7 +48,8 @@ function SignUpPage({ onSignUp, goToLogin }) {
       const response = await fetch('http://localhost:5000/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, email, role: 'user' })
+        // NEW: Send bio and location in the request body
+        body: JSON.stringify({ username, password, email, role: 'user', bio, location })
       });
 
       const data = await response.json();
@@ -124,6 +130,24 @@ function SignUpPage({ onSignUp, goToLogin }) {
             className={errors.confirmPassword ? 'input-error' : ''}
           />
           <div className="error-space">{errors.confirmPassword && <span className="error-text">{errors.confirmPassword}</span>}</div>
+
+          {/* NEW: Bio and Location Inputs */}
+          <input
+            type="text"
+            placeholder="Location (e.g. New Delhi, India)"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          />
+          <div className="error-space"></div>
+
+          <textarea
+            placeholder="Short Bio (e.g. Tech enthusiast...)"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            rows="2"
+            style={{ width: '100%', padding: '12px 14px', borderRadius: '10px', border: '1px solid #E2E8F0', fontSize: '14px', fontFamily: 'inherit', resize: 'none', marginBottom: '8px' }}
+          />
+          <div className="error-space"></div>
 
           <div style={{ minHeight: '40px', display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
              {errors.general && <div className="general-error-box" style={{ width: '100%', margin: 0 }}>{errors.general}</div>}
