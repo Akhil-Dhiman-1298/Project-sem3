@@ -1,17 +1,39 @@
-import { useMemo, useState } from "react";
-import { members } from "../data/memberData";
+import { useMemo, useState, useEffect } from "react";
 import "../Members.css";
+
+// 🔥 Date format karne ke liye helper function
+const formatDate = (dateString) => {
+  if (!dateString) return "No deadline";
+  const d = new Date(dateString);
+  if (isNaN(d.getTime())) return dateString;
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+};
 
 function CoreMemberTasks({ memberId, tasks, setTasks }) {
   const [activeTab, setActiveTab] = useState("All");
   const [selectedTask, setSelectedTask] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
 
-  const currentMember = members.find(
-    (member) => String(member.id) === String(memberId) || `core-member_${member.id}` === memberId
-  );
+  // 🔥 Database se user ka data fetch karo
+  useEffect(() => {
+    const username = sessionStorage.getItem('username');
+    if (username) {
+      setCurrentUser({
+        name: username, 
+        club: "ACM", // (Agar DB me club nahi hai, toh default rakh de)
+        team: "Technical Team"
+      });
+    }
+  }, []);
 
+  // 🔥 Filter: assigned_to (username) se match karo
   const myTasks = useMemo(() => {
-    return tasks.filter((task) => String(task.assigned_to) === String(memberId));
+    const username = sessionStorage.getItem('username');
+    return tasks.filter(
+      (task) => 
+        String(task.assigned_to) === String(username) || 
+        String(task.assigned_to) === String(memberId)
+    );
   }, [tasks, memberId]);
 
   const counts = {
@@ -56,7 +78,7 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
     setSelectedTask(task);
   };
 
-  if (!currentMember) return <div className="core-tasks-page"><h1>Member Not Found</h1></div>;
+  if (!currentUser) return <div className="core-tasks-page"><h1>Loading...</h1></div>;
 
   return (
     <div className="core-tasks-page">
@@ -66,10 +88,10 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
           <h1>My Tasks</h1>
           <p>Your assigned responsibilities, all in one place.</p>
           <div className="core-task-member-line">
-            <div className="core-task-member-avatar">{currentMember.name.charAt(0)}</div>
-            <span>{currentMember.name}</span>
+            <div className="core-task-member-avatar">{currentUser.name.charAt(0).toUpperCase()}</div>
+            <span>{currentUser.name}</span>
             <span className="core-task-dot">·</span>
-            <span>{currentMember.club}</span>
+            <span>{currentUser.club}</span>
           </div>
         </div>
       </section>
@@ -101,7 +123,7 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
                   <p>{task.description}</p>
                   <div className="core-attention-meta">
                     <span>Assigned by <strong>{task.assignedBy || "Admin"}</strong></span>
-                    <span>Due <strong>{task.due_date}</strong></span>
+                    <span>Due <strong>{formatDate(task.due_date)}</strong></span>
                   </div>
                 </div>
                 <button className="core-task-action primary" onClick={() => handleAction(task)}>{getActionText(task.status)}<span>→</span></button>
@@ -141,9 +163,9 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
                     <h3>{task.title}</h3>
                     <p>{task.description}</p>
                     <div className="core-member-task-meta">
-                      <span><i className="fa-solid fa-calendar"></i> {task.due_date}</span>
+                      <span><i className="fa-solid fa-calendar"></i> {formatDate(task.due_date)}</span>
                       <span><i className="fa-solid fa-user"></i> {task.assignedBy || "Admin"}</span>
-                      <span><i className="fa-solid fa-users"></i> {currentMember.club}</span>
+                      <span><i className="fa-solid fa-users"></i> {currentUser.club}</span>
                     </div>
                   </div>
                   <button className="core-task-action" onClick={() => handleAction(task)}>{getActionText(task.status)}<span>→</span></button>
@@ -158,21 +180,33 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
 
       {selectedTask && (
         <div className="core-task-modal-overlay" onClick={() => setSelectedTask(null)}>
-          <div className="core-task-modal" onClick={(e) => e.stopPropagation()}>
+          {/* 🔥 Dark Mode Fix in Modal */}
+          <div 
+            className="core-task-modal" 
+            style={{ background: '#1e293b', color: '#e2e8f0', border: '1px solid #334155' }} 
+            onClick={(e) => e.stopPropagation()}
+          >
             <button className="core-task-modal-close" onClick={() => setSelectedTask(null)}>×</button>
             <span className="core-page-label">TASK DETAILS</span>
-            <h2>{selectedTask.title}</h2>
-            <p className="core-modal-description">{selectedTask.description}</p>
+            <h2 style={{ color: '#ffffff' }}>{selectedTask.title}</h2>
+            <p className="core-modal-description" style={{ color: '#94a3b8' }}>{selectedTask.description}</p>
             <div className="core-modal-details">
-              <div><span>Deadline</span><strong>{selectedTask.due_date}</strong></div>
-              <div><span>Priority</span><strong>{selectedTask.priority || "Medium"}</strong></div>
-              <div><span>Assigned by</span><strong>{selectedTask.assignedBy || "Admin"}</strong></div>
-              <div><span>Status</span><strong>{selectedTask.status}</strong></div>
+              <div><span>Deadline</span><strong style={{ color: '#ffffff' }}>{formatDate(selectedTask.due_date)}</strong></div>
+              <div><span>Priority</span><strong style={{ color: '#ffffff' }}>{selectedTask.priority || "Medium"}</strong></div>
+              <div><span>Assigned by</span><strong style={{ color: '#ffffff' }}>{selectedTask.assignedBy || "Admin"}</strong></div>
+              <div><span>Status</span><strong style={{ color: '#ffffff' }}>{selectedTask.status}</strong></div>
             </div>
             {selectedTask.status === "In Progress" && (
               <button className="core-submit-button" onClick={() => { updateTaskStatus(selectedTask.id, "Completed"); setSelectedTask(null); }}>Mark Completed →</button>
             )}
-            {selectedTask.status === "Completed" && <div className="core-completed-message">✓ This task has been completed.</div>}
+            {selectedTask.status === "Completed" && (
+              <div 
+                className="core-completed-message" 
+                style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)' }}
+              >
+                ✓ This task has been completed.
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -45,7 +45,12 @@ function MembersDashboard() {
         body: JSON.stringify({ role: newRole })
       });
       
+      // UI turant update karo
       setMembers(members.map(m => m.id === member.id ? { ...m, role: newRole } : m));
+      
+      // 🔥 FIX: Backend se naya data fetch karo taaki naya member_id bhi aa jaye
+      fetchMembers(); 
+
       setConfirmModal({ isOpen: false, member: null, newRole: "" });
     } catch (err) {
       console.error("Error changing role:", err);

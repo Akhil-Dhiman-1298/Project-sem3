@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom';
 import { useNotifications } from './NotificationContext';
 import { useNavigate } from 'react-router-dom'; 
 import './App.css';
+import { useTheme } from './ThemeContext';
 
 const NotificationPanel = ({ currentUserRole }) => {
   const { notifications, isPanelOpen, setIsPanelOpen, markAsRead, markAllAsRead } = useNotifications();
   const navigate = useNavigate();
+  const {darkMode}= useTheme();
 
   if (!isPanelOpen) return null;
 
@@ -20,7 +22,7 @@ const NotificationPanel = ({ currentUserRole }) => {
     <>
       <div className="notif-backdrop" onClick={() => setIsPanelOpen(false)}></div>
       
-      <div className="notif-panel">
+      <div className={`notif-panel ${darkMode ? 'dark' : ''}`}>
         <div className="notif-header">
           <h3>Notifications</h3>
           <button onClick={markAllAsRead} className="mark-read-btn">Mark all as read</button>

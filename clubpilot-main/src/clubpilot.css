@@ -1408,6 +1408,7 @@ body {
   position: fixed !important;
   top: 0 !important;
   right: 0 !important;
+  left: auto !important;
   width: 380px !important;
   height: 100vh !important;
   background: white !important;

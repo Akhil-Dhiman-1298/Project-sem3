@@ -466,8 +466,7 @@ app.patch('/api/events/:id', (req, res) => {
           db.query(notifSql, [uname, `User registered for event ID: ${id}`]);
         });
       }
-      const notifSql = `INSERT INTO notifications (user_id, type, title, message) VALUES (?, 'event', 'Event Registration', ?)`;
-      db.query(notifSql, [numericId, `You registered for event ID: ${id}`]);
+      
     });
   }
 
