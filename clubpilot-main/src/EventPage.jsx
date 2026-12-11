@@ -780,7 +780,7 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
             const hasParticipated = !isManager && userId && (event.participantNames || []).map(String).includes(String(userId));
             const isFull = (event.participants || 0) >= (event.capacity || 0);
 
-            const showParticipate = !isManager && userId && actualStatus === 'upcoming' && !isFull && !hasParticipated;
+            const showParticipate = role === 'user' && userId && actualStatus === 'upcoming' && !isFull && !hasParticipated;
             const showFull = !isManager && actualStatus === 'upcoming' && isFull && !hasParticipated;
             const showCancelButton = !isManager && userId && hasParticipated && actualStatus === 'upcoming';
             const showMarkAttendance = !isManager && userId && hasParticipated && actualStatus === 'ongoing' && !isAttended && !isPending;
@@ -953,7 +953,7 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
               const isFull = (event.participants || 0) >= (event.capacity || 0);
               
               const isUpcoming = actualStatus === 'upcoming';
-              const showParticipate = !isManager && userId && isUpcoming && !isFull && !hasParticipated;
+              const showParticipate = role === 'user' && userId && isUpcoming && !isFull && !hasParticipated;
 
               return (
                 <div key={event.id} className="event-reel-item" id={`reel-${event.id}`}>
@@ -1003,17 +1003,20 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
                       {actualStatus}
                     </span>
 
-                    <button 
-                      onClick={() => handleParticipate(event.id)}
-                      disabled={!isUpcoming}
-                      className={!isUpcoming ? 'disabled-heart' : ''}
-                      title={!isUpcoming ? "Event is not upcoming" : "Participate"}
-                    >
-                      <i className="fa-solid fa-heart"></i>
-                    </button>
-                    <button onClick={() => { setQrEvent(event); setShowQrModal(true); }}>
-                      <i className="fa-solid fa-qrcode"></i>
-                    </button>
+                      {role === 'user' ? (
+                        <button 
+                          onClick={() => handleParticipate(event.id)}
+                          disabled={!isUpcoming}
+                          className={!isUpcoming ? 'disabled-heart' : ''}
+                          title={!isUpcoming ? "Event is not upcoming" : "Participate"}
+                        >
+                          <i className="fa-solid fa-heart"></i>
+                        </button>
+                      ) : (
+                        <button disabled className="disabled-heart" title="Only users can participate">
+                          <i className="fa-solid fa-heart"></i>
+                        </button>
+                      )}
                   </div>
                 </div>
               );

@@ -20,26 +20,12 @@ function TaskForm({ formData, setFormData, onSubmit, onClose, editingTask }) {
                 <form onSubmit={onSubmit}>
                     <div className="form-group">
                         <label>Task Title</label>
-                        <input
-                            type="text"
-                            name="title"
-                            value={formData.title}
-                            onChange={handleChange}
-                            placeholder="Enter task title"
-                            required
-                        />
+                        <input type="text" name="title" value={formData.title} onChange={handleChange} placeholder="Enter task title" required />
                     </div>
 
                     <div className="form-group">
                         <label>Description</label>
-                        <textarea
-                            name="description"
-                            value={formData.description}
-                            onChange={handleChange}
-                            placeholder="Enter task description"
-                            rows="3"
-                            required
-                        />
+                        <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Enter task description" rows="3" required />
                     </div>
 
                     <div className="form-row">
@@ -65,31 +51,24 @@ function TaskForm({ formData, setFormData, onSubmit, onClose, editingTask }) {
                     <div className="form-row">
                         <div className="form-group">
                             <label>Deadline</label>
-                            <input
-                                type="date"
-                                name="deadline"
-                                value={formData.deadline}
-                                onChange={handleChange}
-                                required
-                            />
+                            <input type="date" name="deadline" value={formData.deadline} onChange={handleChange} required />
                         </div>
 
                         <div className="form-group">
+                          {/* CHANGED BACK TO TEXT FOR USERNAME */}
                           <label>Assignee (Username)</label>
                           <input
                             type="text"
                             name="assignee"
                             value={formData.assignee}
                             onChange={handleChange}
-                            placeholder="e.g. leader, user1"
+                            placeholder="e.g. user1, member1"
                           />
                         </div>
                     </div>
 
                     <div className="modal-footer">
-                        <button type="button" className="cancel-btn" onClick={onClose}>
-                            Cancel
-                        </button>
+                        <button type="button" className="cancel-btn" onClick={onClose}>Cancel</button>
                         <button type="submit" className="save-task-btn">
                             <i className="fa-solid fa-check"></i>
                             {editingTask ? "Update Task" : "Create Task"}

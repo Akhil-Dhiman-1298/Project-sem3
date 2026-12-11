@@ -1,48 +1,51 @@
 import React from 'react';
+import { useNavigate, Link } from 'react-router-dom'; // Import Link
 import SidebarProfileCard from './SidebarProfileCard';
 import NotificationBell from './NotificationBell';
+import NotificationPanel from './NotificationPanel';
 
-function MemberSidebar({ goToHome, goToCoreMember, goToCoreClub, goToTasks, goToEvents, goToProfile, currentPage }) {
+function MemberSidebar({ goToProfile, currentPage }) {
+  const navigate = useNavigate();
+
   return (
-    <aside className={`sidebar`}>
-      
-      <div className="sidebar-scroll-area">
-        <div className="logo-box">
-          <div className="brand-name">Club<span>Pilot</span></div>
+    <>
+      <aside className={`sidebar`}>
+        <div className="sidebar-scroll-area">
+          <div className="logo-box">
+            <div className="brand-name">Club<span>Pilot</span></div>
+          </div>
+
+          <Link to="/" className={`nav-link ${currentPage === 'landing' ? 'active' : ''}`}>
+            <i className="fa-solid fa-layer-group"></i> Overview
+          </Link>
+
+          <Link to="/member/tasks" className={`nav-link ${currentPage === 'tasks' ? 'active' : ''}`}>
+            <i className="fa-solid fa-list-check"></i> Tasks
+          </Link>
+
+          <Link to="/member/events" className={`nav-link ${currentPage === 'events' ? 'active' : ''}`}>
+            <i className="fa-solid fa-calendar-check"></i> Events
+          </Link>
+
+          <Link to="/member/verification" className={`nav-link ${currentPage === 'verification' ? 'active' : ''}`}>
+            <i className="fa-solid fa-clipboard-user"></i> Verification
+          </Link>
+          
         </div>
 
-        <a href="#" className={`nav-link ${currentPage === 'landing' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToHome(); }}>
-          <i className="fa-solid fa-layer-group"></i> Overview
-        </a>
+        <div className="sidebar-bottom-wrapper">
+          <NotificationBell role="core-member" /> 
+          <SidebarProfileCard 
+            goToProfile={goToProfile} 
+            role="core-member" 
+            username={sessionStorage.getItem('username')} 
+            profilePic={sessionStorage.getItem('profilePic')}
+          />
+        </div>
+      </aside>
 
-        <a href="#" className={`nav-link ${currentPage === 'hub' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToCoreMember(); }}>
-          <i className="fa-solid fa-gauge"></i> Dashboard
-        </a>
-
-        <a href="#" className={`nav-link ${currentPage === 'club' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToCoreClub(); }}>
-          <i className="fa-solid fa-users-rectangle"></i> Club
-        </a>
-
-        <a href="#" className={`nav-link ${currentPage === 'tasks' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToTasks(); }}>
-          <i className="fa-solid fa-list-check"></i> Tasks
-        </a>
-
-        <a href="#" className={`nav-link ${currentPage === 'events' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToEvents(); }}>
-          <i className="fa-solid fa-calendar-check"></i> Events
-        </a>
-      </div>
-
-      <div className="sidebar-bottom-wrapper">
-        <NotificationBell role="core-member" /> 
-        <SidebarProfileCard 
-          goToProfile={goToProfile} 
-          role="core-member" 
-          username={sessionStorage.getItem('username')} 
-          profilePic={sessionStorage.getItem('profilePic')}
-        />
-      </div>
-
-    </aside>
+      <NotificationPanel currentUserRole="core-member" />
+    </>
   );
 }
 

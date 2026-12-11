@@ -1,68 +1,66 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useLocation } from "react-router-dom";
 import MemberSidebar from "./MemberSidebar";
 import CoreMemberHub from "./Members/pages/CoreMemberHub";
-import CoreMemberClub from "./Members/pages/CoreMemberClub";
 import CoreMemberTasks from "./Members/pages/CoreMemberTasks";
+import CoreMemberVerification from "./Members/pages/CoreMemberVerification";
 import EventPage from "./EventPage";
 import { useTheme } from './ThemeContext';
 
-function MemberPage({ currentMemberId, tasks, setTasks, events, setEvents, role, initialTab, goToLanding, goToProfile, dispatch}) {
+function MemberPage({ currentMemberId, tasks = [], setTasks, events = [], setEvents, role, goToLanding, goToProfile, dispatch, onRefresh }) {
   const { darkMode } = useTheme();
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const location = useLocation(); 
+  
+  const path = location.pathname;
+  const activeTab = 
+    path === '/member/tasks' ? 'tasks' :
+    path === '/member/events' ? 'events' :
+    path === '/member/verification' ? 'verification' : 
+    'hub';
 
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
-
-  // 🔥 YAHAN FIX HAI: ID se sirf number nikaal rahe hain (jaise 'core-member_1' -> '1')
-  const cleanMemberId = currentMemberId ? currentMemberId.split('_').pop() : null;
-
-  const currentPageKey =
-    activeTab === "hub"
-      ? "core-member"
-      : activeTab === "club"
-      ? "core-club"
-      : activeTab === "tasks"
-      ? "member-tasks"
-      : "member-events";
+  // 🔥 SAFE SPLIT: Prevents crash if currentMemberId is a number or undefined
+  const cleanMemberId = currentMemberId 
+    ? String(currentMemberId).split('_').pop() 
+    : null;
 
   return (
     <div className={darkMode ? "main-layout dark" : "main-layout"}>
       <MemberSidebar
-        darkMode={darkMode}
-        goToHome={goToLanding}
-        goToCoreMember={() => setActiveTab("hub")}
-        goToCoreClub={() => setActiveTab("club")}
-        goToTasks={() => setActiveTab("tasks")}
-        goToEvents={() => setActiveTab("events")}
         goToProfile={goToProfile}
-        currentPage={currentPageKey}
+        currentPage={activeTab === 'hub' ? 'landing' : activeTab}
       />
       <div className="content-area" style={{ paddingTop: "0px" }}>
+        
         {activeTab === "hub" && (
-          // 🔥 FIX: memberId ki jagah cleanMemberId bhej rahe hain
-          <CoreMemberHub memberId={cleanMemberId} tasks={tasks} />
+          <CoreMemberHub key="hub" memberId={cleanMemberId} tasks={tasks} />
         )}
-        {activeTab === "club" && (
-          <CoreMemberClub memberId={cleanMemberId} />
-        )}
+        
         {activeTab === "tasks" && (
           <CoreMemberTasks
+            key="tasks"
             memberId={cleanMemberId}
             tasks={tasks}
             setTasks={setTasks}
           />
         )}
+        
         {activeTab === "events" && (
           <EventPage
+            key="events"
             darkMode={darkMode}
             role={role}
             events={events}
             setEvents={setEvents}
             dispatch={dispatch}
             currentMemberId={currentMemberId}
+            onRefresh={onRefresh}
           />
         )}
+        
+        {activeTab === "verification" && (
+          <CoreMemberVerification key="verification" />
+        )}
+        
       </div>
     </div>
   );

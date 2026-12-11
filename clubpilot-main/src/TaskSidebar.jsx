@@ -17,11 +17,7 @@ function TaskSidebar({ goToLanding, goToProfile, role, goToLogin, goToEvents, go
             <i className="fa-solid fa-layer-group"></i> Overview
           </a>
 
-          {(role === 'admin' || role === 'leader') && (
-            <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); goToMembers(); }}>
-              <i className="fa-solid fa-users"></i> Members
-            </a>
-          )}
+
 
           <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); goToEvents(); }}>
             <i className="fa-solid fa-calendar-check"></i> Events

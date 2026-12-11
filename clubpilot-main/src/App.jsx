@@ -33,7 +33,8 @@ import { useTheme } from './ThemeContext';
 import { eventsReducer, initialEventsState } from './eventsReducer';
 import { NotificationProvider } from './NotificationContext';
 
-const PROTECTED_PATHS = ['/events', '/tasks', '/members', '/analytics', '/profile', '/member/dashboard', '/member/club', '/member/tasks', '/member/events', '/admin'];
+// 🔥 FIX 1: Added '/member/verification' to protected paths
+const PROTECTED_PATHS = ['/events', '/tasks', '/members', '/analytics', '/profile', '/member/dashboard', '/member/club', '/member/tasks', '/member/events', '/member/verification', '/admin'];
 const isProtectedPath = (p) => /^\/events\/\d+$/.test(p) || PROTECTED_PATHS.includes(p);
 
 function AppContent() {
@@ -127,12 +128,6 @@ function AppContent() {
   const goToEventDetail = (id) => navigate(`/events/${id}`);
   const goToAdmin = () => navigate('/admin');
 
-  const handleSignUp = (userRole) => {
-    setRole(userRole);
-    sessionStorage.setItem('userRole', userRole);
-    navigate('/');
-  };
-
   const handleLogin = (userRole, memberId = null) => {
     setRole(userRole);
     sessionStorage.setItem('userRole', userRole);
@@ -156,7 +151,8 @@ function AppContent() {
   };
 
   if (path === '/login') return <LoginPage onLogin={handleLogin} goToSignUp={goToSignUp} />;
-  if (path === '/signup') return <SignUpPage onSignUp={handleSignUp} goToLogin={goToLogin} />;
+  
+  if (path === '/signup') return <SignUpPage goToLogin={goToLogin} />;
   
   if (path === '/admin') {
     if (role?.toLowerCase() === 'admin') {
@@ -217,10 +213,28 @@ function AppContent() {
     );
   }
 
-  if (['/member/dashboard', '/member/club', '/member/tasks', '/member/events'].includes(path)) {
-    const tab = path === '/member/dashboard' ? 'hub' : path === '/member/club' ? 'club' : path === '/member/events' ? 'events' : 'tasks';
+  // 🔥 FIX 2: Added '/member/verification' and mapped the 'verification' tab correctly
+  if (['/member/dashboard', '/member/club', '/member/tasks', '/member/events', '/member/verification'].includes(path)) {
+    
+    let tab = 'hub';
+    if (path === '/member/tasks') tab = 'tasks';
+    if (path === '/member/events') tab = 'events';
+    if (path === '/member/verification') tab = 'verification'; // 🔥 Mapped verification
+
     return (
-      <MemberPage currentMemberId={currentMemberId} tasks={tasks} setTasks={setTasks} events={events} setEvents={(val) => dispatch({ type: 'SET_EVENTS', payload: val })} role={role} initialTab={tab} goToLanding={goToLanding} goToProfile={goToProfile} dispatch={dispatch} onRefresh={fetchEvents} />
+      <MemberPage 
+        currentMemberId={currentMemberId} 
+        tasks={tasks} 
+        setTasks={setTasks} 
+        events={events} 
+        setEvents={(val) => dispatch({ type: 'SET_EVENTS', payload: val })} 
+        role={role} 
+        initialTab={tab} 
+        goToLanding={goToLanding} 
+        goToProfile={goToProfile} 
+        dispatch={dispatch} 
+        onRefresh={fetchEvents} 
+      />
     );
   }
 
@@ -251,12 +265,20 @@ function AppContent() {
     );
   }
 
+  // 🔥 FIX 3: Updated the main fallback MemberSidebar to include Verification path
   return (
     <div className={darkMode ? "main-layout dark" : "main-layout"}>
       {!role ? (
         <GuestSidebar goToLogin={goToLogin} goToMembers={goToMembers} />
       ) : role === 'core-member' ? (
-        <MemberSidebar goToHome={goToLanding} goToCoreMember={() => navigate('/member/dashboard')} goToCoreClub={() => navigate('/member/club')} goToTasks={() => navigate('/member/tasks')} goToEvents={() => navigate('/member/events')} goToProfile={goToProfile} currentPage="landing" />
+        <MemberSidebar 
+          goToHome={goToLanding} 
+          goToTasks={() => navigate('/member/tasks')} 
+          goToEvents={() => navigate('/member/events')} 
+          goToVerification={() => navigate('/member/verification')} // 🔥 Added here
+          goToProfile={goToProfile} 
+          currentPage="landing" 
+        />
       ) : (
         <Sidebar goToEvents={goToEvents} goToLogin={goToLogin} goToLanding={goToLanding} role={role} goToProfile={goToProfile} goToTasks={goToTasks} goToMembers={goToMembers} currentPage="landing" goToAdmin={goToAdmin} />
       )}
