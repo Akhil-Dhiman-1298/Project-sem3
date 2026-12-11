@@ -8,119 +8,100 @@ function ProfilePage({ role, username, goToLanding }) {
   const [activeSettingTab, setActiveSettingTab] = useState(null); 
   const [activeModal, setActiveModal] = useState(null); 
 
-  const [emailAlerts, setEmailAlerts] = useState(true);
-  const [pushNotifs, setPushNotifs] = useState(false);
-  const [isPrivate, setIsPrivate] = useState(false);
-
   const [passwords, setPasswords] = useState({ current: '', newPass: '', confirm: '' });
   const [popup, setPopup] = useState({ isOpen: false, title: '', message: '', type: 'success' });
+  
+  // We will store the exact numbers from the backend here
+  const [dbStats, setDbStats] = useState(null);
+  const [dbActivity, setDbActivity] = useState([]);
+  const [dbUserInfo, setDbUserInfo] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const currentRole = (role || 'user').toLowerCase();
-  const currentUsername = username || currentRole;
-  const currentUserId = sessionStorage.getItem('userId');
+  const currentUsername = username || role;
 
-  const [userData, setUserData] = useState({
-    name: currentUsername,
-    email: '',
-    role: currentRole,
-    bio: '',
-    phone: '',
-    location: 'New Delhi, India',
-    profile_pic: '', 
-    eventsAttended: currentRole === 'admin' ? 24 : currentRole === 'leader' ? 18 : 7,
-    eventsOrganized: currentRole === 'admin' ? 12 : currentRole === 'leader' ? 8 : 0,
-    memberSince: 'Jan 2024',
-  });
-
+  // 1. Fetch everything by finding the user ID from their username
   useEffect(() => {
-    if (!role) {
-      goToLanding();
-      return;
-    }
+    if (!role) { goToLanding(); return; }
 
-    const fetchUserData = async () => {
+    const loadEverything = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/users/${currentUserId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setUserData(prev => ({
-            ...prev,
-            name: data.username || currentUsername,
-            email: data.email || '',
-            phone: data.phone || '',
-            bio: data.bio || '',
-            location: data.location || 'New Delhi, India',
-            profile_pic: data.profile_pic || '',
-            role: data.role || currentRole
-          }));
+        // Step A: Get all members to find this user's ID
+        const membersRes = await fetch('http://localhost:5000/api/members');
+        const members = await membersRes.json();
+        const me = members.find(m => m.username === currentUsername);
 
-          if (data.profile_pic) sessionStorage.setItem('profilePic', data.profile_pic);
-          else sessionStorage.removeItem('profilePic');
+        if (!me) {
+          console.error("Could not find user in database");
+          setIsLoading(false);
+          return;
+        }
+
+        const userId = me.id;
+        sessionStorage.setItem('userId', userId);
+
+        // Step B: Get user details (email, bio, etc)
+        const infoRes = await fetch(`http://localhost:5000/api/users/${userId}`);
+        if (infoRes.ok) {
+          setDbUserInfo(await infoRes.json());
+        }
+
+        // Step C: Get the stats
+        const statsRes = await fetch(`http://localhost:5000/api/users/${userId}/profile-stats`);
+        if (statsRes.ok) {
+          const data = await statsRes.json();
+          setDbStats(data);
+          setDbActivity(data.activity || []);
         }
       } catch (err) {
-        console.error("Error fetching user data:", err);
+        console.error("Error loading profile:", err);
+      } finally {
+        setIsLoading(false);
       }
     };
-    if (currentUserId) fetchUserData();
-  }, [role, currentUserId, goToLanding, currentUsername, currentRole]);
+
+    loadEverything();
+  }, [role, currentUsername, goToLanding]);
 
   if (!role) return null;
 
-  const handleChange = (e) => {
-    setUserData({ ...userData, [e.target.name]: e.target.value });
-  };
-
-  const showPopup = (title, message, type = 'success') => {
-    setPopup({ isOpen: true, title, message, type });
-  };
-
+  // Handle Save Profile
   const handleSaveProfile = async () => {
     try {
-      await fetch(`http://localhost:5000/api/users/${currentUserId}`, {
+      await fetch(`http://localhost:5000/api/users/${sessionStorage.getItem('userId')}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: userData.email,
-          phone: userData.phone,
-          bio: userData.bio,
-          location: userData.location,
-          profile_pic: userData.profile_pic
+        body: JSON.stringify({ 
+          email: dbUserInfo?.email || '', 
+          phone: dbUserInfo?.phone || '', 
+          bio: dbUserInfo?.bio || '', 
+          location: dbUserInfo?.location || '', 
+          profile_pic: dbUserInfo?.profile_pic || '' 
         })
       });
-      
-      if(userData.profile_pic) sessionStorage.setItem('profilePic', userData.profile_pic);
-      else sessionStorage.removeItem('profilePic');
-
+      if(dbUserInfo?.profile_pic) sessionStorage.setItem('profilePic', dbUserInfo.profile_pic);
       setActiveModal(null);
-      showPopup('Success', 'Profile Updated Successfully!', 'success'); 
+      setPopup({ isOpen: true, title: 'Success', message: 'Profile Updated!', type: 'success' }); 
     } catch (err) {
-      console.error("Error saving profile:", err);
-      showPopup('Error', 'Failed to update profile.', 'error');
+      setPopup({ isOpen: true, title: 'Error', message: 'Failed to update.', type: 'error' });
     }
   };
 
   const handleChangePassword = async () => {
-    if (passwords.newPass !== passwords.confirm) {
-      showPopup('Error', "New passwords don't match!", 'error');
-      return;
-    }
+    if (passwords.newPass !== passwords.confirm) return setPopup({ isOpen: true, title: 'Error', message: "Passwords don't match", type: 'error' });
     try {
-      const res = await fetch(`http://localhost:5000/api/users/${currentUserId}/password`, {
+      const res = await fetch(`http://localhost:5000/api/users/${sessionStorage.getItem('userId')}/password`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword: passwords.current, newPassword: passwords.newPass })
       });
       const data = await res.json();
-      if (!res.ok) {
-        showPopup('Error', data.error || "Failed to change password", 'error');
-        return;
-      }
+      if (!res.ok) return setPopup({ isOpen: true, title: 'Error', message: data.error, type: 'error' });
+      
       setActiveModal(null);
       setPasswords({ current: '', newPass: '', confirm: '' });
-      showPopup('Success', 'Password updated successfully!', 'success');
+      setPopup({ isOpen: true, title: 'Success', message: 'Password updated!', type: 'success' });
     } catch (err) {
-      console.error("Error changing password:", err);
-      showPopup('Error', 'Server error occurred.', 'error');
+      setPopup({ isOpen: true, title: 'Error', message: 'Server error', type: 'error' });
     }
   };
 
@@ -130,29 +111,39 @@ function ProfilePage({ role, username, goToLanding }) {
     goToLanding();
   };
 
+  const formatMonthYear = (dateStr) => {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString("en-IN", { month: 'short', year: 'numeric' });
+  };
+
+  const getInitials = (name) => {
+    return name ? name.charAt(0).toUpperCase() : 'U';
+  };
+
+  // If page is still loading the database requests
+  if (isLoading) {
+    return <div style={{ textAlign: 'center', padding: '100px', fontSize: '20px' }}>Loading Profile...</div>;
+  }
+
   return (
     <div className={`profile-page ${darkMode ? 'dark-mode' : ''}`}>
       <div className="profile-container">
         
         <div className="profile-header-top">
           <div className="profile-avatar" style={{ overflow: 'hidden' }}>
-            {userData.profile_pic && userData.profile_pic.trim() !== '' ? (
-              <img 
-                src={userData.profile_pic} 
-                alt="Profile" 
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                onError={(e) => { e.target.style.display = 'none'; }} 
-              />
+            {dbUserInfo?.profile_pic ? (
+              <img src={dbUserInfo.profile_pic} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             ) : (
-              <span>{userData.name.charAt(0).toUpperCase()}</span>
+              <span>{getInitials(currentUsername)}</span>
             )}
           </div>
           <div className="profile-header-info">
-            <h2>{userData.name}</h2>
+            <h2>{dbUserInfo?.username || currentUsername}</h2>
             <p>
-              <span className="role-badge">{userData.role.toUpperCase()}</span>
+              <span className="role-badge">{(dbUserInfo?.role || role).toUpperCase()}</span>
               <span className="profile-location">
-                <i className="fa-solid fa-location-dot"></i> {userData.location}
+                <i className="fa-solid fa-location-dot"></i> {dbUserInfo?.location || 'Not provided'}
               </span>
             </p>
           </div>
@@ -161,24 +152,59 @@ function ProfilePage({ role, username, goToLanding }) {
           </button>
         </div>
 
+        {/* --- DYNAMIC STATS SECTION --- */}
         <div className="profile-stats">
-          <div className="stat-item">
-            <div className="stat-icon-wrap"><i className="fa-solid fa-calendar-check"></i></div>
-            <span className="stat-number">{userData.eventsAttended}</span>
-            <span className="stat-label">Events Attended</span>
-          </div>
-          <div className="stat-divider"></div>
-          <div className="stat-item">
-            <div className="stat-icon-wrap"><i className="fa-solid fa-calendar-plus"></i></div>
-            <span className="stat-number">{userData.eventsOrganized}</span>
-            <span className="stat-label">Events Organized</span>
-          </div>
-          <div className="stat-divider"></div>
-          <div className="stat-item">
-            <div className="stat-icon-wrap"><i className="fa-solid fa-clock"></i></div>
-            <span className="stat-number">{userData.memberSince}</span>
-            <span className="stat-label">Member Since</span>
-          </div>
+          {dbStats && (
+            <>
+              {/* ADMIN / LEADER VIEW */}
+              {(dbStats.role === 'admin' || dbStats.role === 'leader') && (
+                <>
+                  <div className="stat-item">
+                    <div className="stat-icon-wrap"><i className="fa-solid fa-calendar-plus"></i></div>
+                    <span className="stat-number">{dbStats.eventsOrganized}</span>
+                    <span className="stat-label">Events Organized</span>
+                  </div>
+                  <div className="stat-divider"></div>
+                  <div className="stat-item">
+                    <div className="stat-icon-wrap"><i className="fa-solid fa-list-check"></i></div>
+                    <span className="stat-number">{dbStats.tasksCreated}</span>
+                    <span className="stat-label">Tasks Created</span>
+                  </div>
+                </>
+              )}
+
+              {/* USER VIEW */}
+              {dbStats.role === 'user' && (
+                <>
+                  <div className="stat-item">
+                    <div className="stat-icon-wrap"><i className="fa-solid fa-calendar-check"></i></div>
+                    <span className="stat-number">{dbStats.eventsJoined}</span>
+                    <span className="stat-label">Events Participated</span>
+                  </div>
+                  <div className="stat-divider"></div>
+                  <div className="stat-item">
+                    <div className="stat-icon-wrap"><i className="fa-solid fa-user-check"></i></div>
+                    <span className="stat-number">{dbStats.eventsAttended}</span>
+                    <span className="stat-label">Events Attended</span>
+                  </div>
+                  <div className="stat-divider"></div>
+                  <div className="stat-item">
+                    <div className="stat-icon-wrap"><i className="fa-solid fa-check-circle"></i></div>
+                    <span className="stat-number">{dbStats.tasksCompleted}</span>
+                    <span className="stat-label">Tasks Completed</span>
+                  </div>
+                </>
+              )}
+
+              {/* BOTH ROLES SEE THIS */}
+              <div className="stat-divider"></div>
+              <div className="stat-item">
+                <div className="stat-icon-wrap"><i className="fa-solid fa-clock"></i></div>
+                <span className="stat-number">{formatMonthYear(dbStats.memberSince)}</span>
+                <span className="stat-label">Member Since</span>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="profile-layout">
@@ -202,140 +228,43 @@ function ProfilePage({ role, username, goToLanding }) {
                     <i className="fa-solid fa-pen"></i> Edit Profile
                   </button>
                 </div>
-                <div className="info-item"><label>Full Name</label><p>{userData.name}</p></div>
-                <div className="info-item"><label>Email</label><p>{userData.email}</p></div>
-                <div className="info-item"><label>Bio</label><p>{userData.bio}</p></div>
-                <div className="info-item"><label>Location</label><p><i className="fa-solid fa-location-dot"></i> {userData.location}</p></div>
-                <div className="info-item"><label>Phone</label><p><i className="fa-solid fa-phone"></i> {userData.phone || 'Not provided'}</p></div>
-              </div>
-            )}
-
-            {activeTab === 'settings' && (
-              <div className="settings-section">
-                {!activeSettingTab && (
-                  <div className="settings-menu-list">
-                    <div className="setting-item clickable" onClick={() => setActiveSettingTab('account')}>
-                      <div className="setting-icon"><i className="fa-solid fa-user"></i></div>
-                      <div className="setting-content"><h4>Account</h4><p>Theme, language, and personal info</p></div>
-                      <i className="fa-solid fa-chevron-right setting-arrow"></i>
-                    </div>
-                    <div className="setting-item clickable" onClick={() => setActiveSettingTab('notifications')}>
-                      <div className="setting-icon"><i className="fa-solid fa-bell"></i></div>
-                      <div className="setting-content"><h4>Notifications</h4><p>Email and push alerts</p></div>
-                      <i className="fa-solid fa-chevron-right setting-arrow"></i>
-                    </div>
-                    <div className="setting-item clickable" onClick={() => setActiveSettingTab('privacy')}>
-                      <div className="setting-icon"><i className="fa-solid fa-shield"></i></div>
-                      <div className="setting-content"><h4>Privacy & Safety</h4><p>Profile visibility</p></div>
-                      <i className="fa-solid fa-chevron-right setting-arrow"></i>
-                    </div>
-                    <div className="setting-item clickable" onClick={() => setActiveSettingTab('security')}>
-                      <div className="setting-icon"><i className="fa-solid fa-lock"></i></div>
-                      <div className="setting-content"><h4>Security</h4><p>Password and logout</p></div>
-                      <i className="fa-solid fa-chevron-right setting-arrow"></i>
-                    </div>
-                  </div>
-                )}
-
-                {activeSettingTab === 'account' && (
-                  <div className="sub-setting-view">
-                    <button className="btn-sub-back" onClick={() => setActiveSettingTab(null)}>
-                      <i className="fa-solid fa-arrow-left"></i> Back to Settings
-                    </button>
-                    <h3>Account Settings</h3>
-                    <div className="account-info-list">
-                      <div className="account-info-row"><span className="info-label">Display Name</span><span className="info-value">{userData.name}</span></div>
-                      <div className="account-info-row"><span className="info-label">Email Address</span><span className="info-value">{userData.email}</span></div>
-                      <div className="account-info-row"><span className="info-label">Account Type</span><span className="info-value">{userData.role}</span></div>
-                    </div>
-                    <div className="divider-line"></div>
-                    <div className="setting-item">
-                      <div className="setting-icon"><i className="fa-solid fa-moon"></i></div>
-                      <div className="setting-content"><h4>Dark Mode</h4><p>Toggle dark mode theme</p></div>
-                      <div className="setting-toggle">
-                        <label className="toggle-switch">
-                          <input type="checkbox" checked={darkMode} onChange={() => setDarkMode(!darkMode)} />
-                          <span className="toggle-slider"></span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeSettingTab === 'notifications' && (
-                  <div className="sub-setting-view">
-                    <button className="btn-sub-back" onClick={() => setActiveSettingTab(null)}>
-                      <i className="fa-solid fa-arrow-left"></i> Back to Settings
-                    </button>
-                    <h3>Notifications</h3>
-                    <div className="setting-item">
-                      <div className="setting-icon"><i className="fa-solid fa-envelope"></i></div>
-                      <div className="setting-content"><h4>Email Alerts</h4><p>Get notified about new events via email</p></div>
-                      <div className="setting-toggle">
-                        <label className="toggle-switch">
-                          <input type="checkbox" checked={emailAlerts} onChange={() => setEmailAlerts(!emailAlerts)} />
-                          <span className="toggle-slider"></span>
-                        </label>
-                      </div>
-                    </div>
-                    <div className="setting-item">
-                      <div className="setting-icon"><i className="fa-solid fa-mobile-screen"></i></div>
-                      <div className="setting-content"><h4>Push Notifications</h4><p>Get push alerts on your device</p></div>
-                      <div className="setting-toggle">
-                        <label className="toggle-switch">
-                          <input type="checkbox" checked={pushNotifs} onChange={() => setPushNotifs(!pushNotifs)} />
-                          <span className="toggle-slider"></span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeSettingTab === 'privacy' && (
-                  <div className="sub-setting-view">
-                    <button className="btn-sub-back" onClick={() => setActiveSettingTab(null)}>
-                      <i className="fa-solid fa-arrow-left"></i> Back to Settings
-                    </button>
-                    <h3>Privacy & Safety</h3>
-                    <div className="setting-item">
-                      <div className="setting-icon"><i className="fa-solid fa-eye-slash"></i></div>
-                      <div className="setting-content"><h4>Private Profile</h4><p>Only approved people can see your details</p></div>
-                      <div className="setting-toggle">
-                        <label className="toggle-switch">
-                          <input type="checkbox" checked={isPrivate} onChange={() => setIsPrivate(!isPrivate)} />
-                          <span className="toggle-slider"></span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeSettingTab === 'security' && (
-                  <div className="sub-setting-view">
-                    <button className="btn-sub-back" onClick={() => setActiveSettingTab(null)}>
-                      <i className="fa-solid fa-arrow-left"></i> Back to Settings
-                    </button>
-                    <h3>Security</h3>
-                    <div className="setting-item">
-                      <div className="setting-icon"><i className="fa-solid fa-key"></i></div>
-                      <div className="setting-content"><h4>Change Password</h4><p>Update your account password</p></div>
-                      <button className="setting-btn" onClick={() => setActiveModal('password')}>Update</button>
-                    </div>
-                    <div className="setting-item logout-setting-item">
-                      <div className="setting-icon logout-icon"><i className="fa-solid fa-right-from-bracket"></i></div>
-                      <div className="setting-content"><h4 className="logout-text">Logout</h4><p>Sign out of your account</p></div>
-                      <button className="setting-btn logout-btn" onClick={() => setActiveModal('logout')}>Logout</button>
-                    </div>
-                  </div>
-                )}
+                <div className="info-item"><label>Full Name</label><p>{dbUserInfo?.username || currentUsername}</p></div>
+                <div className="info-item"><label>Email</label><p>{dbUserInfo?.email || 'Not provided'}</p></div>
+                <div className="info-item"><label>Bio</label><p>{dbUserInfo?.bio || 'No bio added'}</p></div>
+                <div className="info-item"><label>Location</label><p><i className="fa-solid fa-location-dot"></i> {dbUserInfo?.location || 'Not provided'}</p></div>
+                <div className="info-item"><label>Phone</label><p><i className="fa-solid fa-phone"></i> {dbUserInfo?.phone || 'Not provided'}</p></div>
               </div>
             )}
 
             {activeTab === 'activity' && (
               <div className="activity-section">
-                <div className="activity-item">
-                  <div className="activity-icon"><i className="fa-solid fa-calendar-check"></i></div>
-                  <div className="activity-content"><h4>Joined Tech Meetup 2026</h4><p>2 days ago</p></div>
+                {dbActivity.length === 0 ? (
+                  <div className="activity-empty">No activity found.</div>
+                ) : (
+                  dbActivity.map((act, idx) => (
+                    <div className="activity-item" key={idx}>
+                      <div className="activity-icon">
+                        {act.kind === 'organized' ? <i className="fa-solid fa-calendar-plus"></i> : <i className="fa-solid fa-calendar-check"></i>}
+                      </div>
+                      <div className="activity-content">
+                        <h4>{act.title}</h4>
+                        <p>Date: {act.event_date} · Status: <strong>{act.kind}</strong></p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeTab === 'settings' && (
+              <div className="settings-section">
+                <div className="setting-item clickable" onClick={() => setActiveModal('password')}>
+                  <div className="setting-icon"><i className="fa-solid fa-key"></i></div>
+                  <div className="setting-content"><h4>Change Password</h4><p>Update your account password</p></div>
+                </div>
+                <div className="setting-item clickable" onClick={() => setActiveModal('logout')}>
+                  <div className="setting-icon logout-icon"><i className="fa-solid fa-right-from-bracket"></i></div>
+                  <div className="setting-content"><h4 className="logout-text">Logout</h4><p>Sign out of your account</p></div>
                 </div>
               </div>
             )}
@@ -343,59 +272,47 @@ function ProfilePage({ role, username, goToLanding }) {
         </div>
       </div>
 
-      {activeModal && (
+      {activeModal === 'edit' && (
         <div className="profile-modal-overlay" onClick={() => setActiveModal(null)}>
-          {activeModal === 'edit' && (
-            <div className="profile-modal-box" onClick={(e) => e.stopPropagation()}>
-              <h3>Edit Profile</h3>
-              <div className="modal-form-group"><label>Full Name</label><input type="text" name="name" value={userData.name} onChange={handleChange} className="modal-input" /></div>
-              <div className="modal-form-group"><label>Email</label><input type="email" name="email" value={userData.email} onChange={handleChange} className="modal-input" /></div>
-              <div className="modal-form-group"><label>Bio</label><textarea name="bio" value={userData.bio} onChange={handleChange} rows="3" className="modal-input modal-textarea" /></div>
-              <div className="modal-form-group"><label>Location</label><input type="text" name="location" value={userData.location} onChange={handleChange} className="modal-input" /></div>
-              <div className="modal-form-group"><label>Phone</label><input type="text" name="phone" value={userData.phone} onChange={handleChange} className="modal-input" /></div>
-              
-              <div className="modal-form-group">
-                <label>Profile Picture URL</label>
-                <input 
-                  type="text" 
-                  name="profile_pic" 
-                  value={userData.profile_pic || ''} 
-                  onChange={handleChange} 
-                  className="modal-input" 
-                  placeholder="https://example.com/pic.jpg" 
-                />
-              </div>
-
-              <div className="modal-actions">
-                <button className="modal-cancel" onClick={() => setActiveModal(null)}>Cancel</button>
-                <button className="modal-save" onClick={handleSaveProfile}>Save Changes</button>
-              </div>
+          <div className="profile-modal-box" onClick={(e) => e.stopPropagation()}>
+            <h3>Edit Profile</h3>
+            <div className="modal-form-group"><label>Email</label><input type="email" value={dbUserInfo?.email || ''} onChange={(e) => setDbUserInfo({...dbUserInfo, email: e.target.value})} className="modal-input" /></div>
+            <div className="modal-form-group"><label>Bio</label><textarea value={dbUserInfo?.bio || ''} onChange={(e) => setDbUserInfo({...dbUserInfo, bio: e.target.value})} rows="3" className="modal-input modal-textarea" /></div>
+            <div className="modal-form-group"><label>Location</label><input type="text" value={dbUserInfo?.location || ''} onChange={(e) => setDbUserInfo({...dbUserInfo, location: e.target.value})} className="modal-input" /></div>
+            <div className="modal-form-group"><label>Phone</label><input type="text" value={dbUserInfo?.phone || ''} onChange={(e) => setDbUserInfo({...dbUserInfo, phone: e.target.value})} className="modal-input" /></div>
+            <div className="modal-actions">
+              <button className="modal-cancel" onClick={() => setActiveModal(null)}>Cancel</button>
+              <button className="modal-save" onClick={handleSaveProfile}>Save Changes</button>
             </div>
-          )}
+          </div>
+        </div>
+      )}
 
-          {activeModal === 'password' && (
-            <div className="profile-modal-box" onClick={(e) => e.stopPropagation()}>
-              <h3>Change Password</h3>
-              <div className="modal-form-group"><input type="password" placeholder="Current Password" className="modal-input" value={passwords.current} onChange={(e) => setPasswords({...passwords, current: e.target.value})} /></div>
-              <div className="modal-form-group"><input type="password" placeholder="New Password" className="modal-input" value={passwords.newPass} onChange={(e) => setPasswords({...passwords, newPass: e.target.value})} /></div>
-              <div className="modal-form-group"><input type="password" placeholder="Confirm New Password" className="modal-input" value={passwords.confirm} onChange={(e) => setPasswords({...passwords, confirm: e.target.value})} /></div>
-              <div className="modal-actions">
-                <button className="modal-cancel" onClick={() => setActiveModal(null)}>Cancel</button>
-                <button className="modal-save" onClick={handleChangePassword}>Update</button>
-              </div>
+      {activeModal === 'password' && (
+        <div className="profile-modal-overlay" onClick={() => setActiveModal(null)}>
+          <div className="profile-modal-box" onClick={(e) => e.stopPropagation()}>
+            <h3>Change Password</h3>
+            <div className="modal-form-group"><input type="password" placeholder="Current Password" className="modal-input" value={passwords.current} onChange={(e) => setPasswords({...passwords, current: e.target.value})} /></div>
+            <div className="modal-form-group"><input type="password" placeholder="New Password" className="modal-input" value={passwords.newPass} onChange={(e) => setPasswords({...passwords, newPass: e.target.value})} /></div>
+            <div className="modal-form-group"><input type="password" placeholder="Confirm New Password" className="modal-input" value={passwords.confirm} onChange={(e) => setPasswords({...passwords, confirm: e.target.value})} /></div>
+            <div className="modal-actions">
+              <button className="modal-cancel" onClick={() => setActiveModal(null)}>Cancel</button>
+              <button className="modal-save" onClick={handleChangePassword}>Update</button>
             </div>
-          )}
+          </div>
+        </div>
+      )}
 
-          {activeModal === 'logout' && (
-            <div className="profile-modal-box" onClick={(e) => e.stopPropagation()}>
-              <h3>Logout</h3>
-              <p className="logout-message">Are you sure you want to logout?</p>
-              <div className="confirm-actions">
-                <button className="btn-confirm-cancel" onClick={() => setActiveModal(null)}>Cancel</button>
-                <button className="btn-confirm-yes" onClick={handleLogout}>Yes, Logout</button>
-              </div>
+      {activeModal === 'logout' && (
+        <div className="profile-modal-overlay" onClick={() => setActiveModal(null)}>
+          <div className="profile-modal-box" onClick={(e) => e.stopPropagation()}>
+            <h3>Logout</h3>
+            <p className="logout-message">Are you sure you want to logout?</p>
+            <div className="confirm-actions">
+              <button className="btn-confirm-cancel" onClick={() => setActiveModal(null)}>Cancel</button>
+              <button className="btn-confirm-yes" onClick={handleLogout}>Yes, Logout</button>
             </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -403,21 +320,11 @@ function ProfilePage({ role, username, goToLanding }) {
         <div className="confirm-overlay" onClick={() => setPopup({ ...popup, isOpen: false })} style={{ zIndex: 3000 }}>
           <div className={`confirm-modal custom-popup ${darkMode ? 'popup-dark' : ''}`} onClick={(e) => e.stopPropagation()}>
             <div style={{ textAlign: 'center', marginBottom: '16px' }}>
-              {popup.type === 'success' ? (
-                <i className="fa-solid fa-circle-check" style={{ fontSize: '40px', color: '#10B981' }}></i>
-              ) : (
-                <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '40px', color: '#EF4444' }}></i>
-              )}
+              {popup.type === 'success' ? <i className="fa-solid fa-circle-check" style={{ fontSize: '40px', color: '#10B981' }}></i> : <i className="fa-solid fa-circle-exclamation" style={{ fontSize: '40px', color: '#EF4444' }}></i>}
             </div>
             <h3>{popup.title}</h3>
             <p style={{ marginBottom: '24px' }}>{popup.message}</p>
-            <button 
-              className="btn-confirm-yes" 
-              onClick={() => setPopup({ ...popup, isOpen: false })}
-              style={{ width: '100%', background: popup.type === 'success' ? '#10B981' : '#EF4444' }}
-            >
-              Okay
-            </button>
+            <button className="btn-confirm-yes" onClick={() => setPopup({ ...popup, isOpen: false })} style={{ width: '100%', background: popup.type === 'success' ? '#10B981' : '#EF4444' }}>Okay</button>
           </div>
         </div>
       )}

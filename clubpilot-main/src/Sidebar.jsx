@@ -27,6 +27,7 @@ function Sidebar({ goToEvents, goToLogin, goToLanding, goToProfile, role, goToTa
             <i className="fa-solid fa-calendar-check"></i> Events
           </a>
 
+          {/* 🔥 TASKS - SABKE LIYE (Admin, Leader, User) */}
           <a href="#" className={`nav-link ${currentPage === 'tasks' ? 'active' : ''}`} onClick={goToTasks}>
             <i className="fa-solid fa-list-check"></i> Tasks
           </a>
@@ -46,7 +47,6 @@ function Sidebar({ goToEvents, goToLogin, goToLanding, goToProfile, role, goToTa
           )}
         </div>
 
-        {/* 🔥 FIX: Bell ab profile card ke theek side me hai */}
         <div className="sidebar-bottom-wrapper">
           <SidebarProfileCard 
             goToProfile={goToProfile} 
@@ -54,12 +54,11 @@ function Sidebar({ goToEvents, goToLogin, goToLanding, goToProfile, role, goToTa
             username={sessionStorage.getItem('username')} 
             profilePic={sessionStorage.getItem('profilePic')}
           />
-          <NotificationBell role={role} /> 
+          <NotificationBell role={role} />
         </div>
 
       </aside>
       
-      {/* 🔥 FIX: Panel sidebar ke bahar hai, taaki screen pe slide ho sake */}
       <NotificationPanel currentUserRole={role} />
     </>
   );

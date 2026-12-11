@@ -2,22 +2,13 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { useNotifications } from './NotificationContext';
 import { useNavigate } from 'react-router-dom'; 
-import { useTheme } from './ThemeContext';
 import './App.css';
 
 const NotificationPanel = ({ currentUserRole }) => {
   const { notifications, isPanelOpen, setIsPanelOpen, markAsRead, markAllAsRead } = useNotifications();
   const navigate = useNavigate();
-  const { darkMode } = useTheme();
 
   if (!isPanelOpen) return null;
-
-  const filteredNotifications = notifications.filter(n => {
-    if (currentUserRole === 'user' || currentUserRole === 'user1') {
-      return n.targetRole === 'all' || n.targetRole === 'user' || !n.targetRole; 
-    }
-    return true; 
-  });
 
   const handleNotificationClick = (notif) => {
     markAsRead(notif.id);
@@ -29,23 +20,17 @@ const NotificationPanel = ({ currentUserRole }) => {
     <>
       <div className="notif-backdrop" onClick={() => setIsPanelOpen(false)}></div>
       
-      <div className={`notif-panel ${darkMode ? 'dark' : ''}`}>
+      <div className="notif-panel">
         <div className="notif-header">
           <h3>Notifications</h3>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button onClick={markAllAsRead} className="mark-read-btn">Mark all as read</button>
-            {/* 🔥 Mobile close button */}
-            <button className="notif-close-btn" onClick={() => setIsPanelOpen(false)}>
-              <i className="fa-solid fa-xmark"></i>
-            </button>
-          </div>
+          <button onClick={markAllAsRead} className="mark-read-btn">Mark all as read</button>
         </div>
 
         <div className="notif-list">
-          {filteredNotifications.length === 0 ? (
+          {notifications.length === 0 ? (
             <p className="no-notif">No notifications yet.</p>
           ) : (
-            filteredNotifications.map((notif) => (
+            notifications.map((notif) => (
               <div 
                 key={notif.id} 
                 className={`notif-item ${notif.isRead ? 'read' : 'unread'}`}

@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import './EventPage.css';
 import { useTheme } from './ThemeContext';
@@ -60,7 +61,6 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
   const [qrEvent, setQrEvent] = useState(null);
   const [now, setNow] = useState(new Date());
 
-  // 🔥 REEL SPECIFIC STATES
   const [reelFilter, setReelFilter] = useState('all');
   const [jumpToEventId, setJumpToEventId] = useState('');
   const reelContainerRef = useRef(null);
@@ -228,7 +228,6 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
       });
 
       if (!res.ok) {
-        // DB Trigger Error Handling
         const data = await res.json();
         setShowPlaneAnim(false);
         showAlert(data.error || 'Could not register. Event might be full.', 'Registration Failed');
@@ -242,7 +241,8 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
         showAlert('You have successfully participated in this event!', 'Participated 🎉');
       }, 2500);
 
-    } catch (err) {
+    } 
+    catch (err) {
       setShowPlaneAnim(false);
       showAlert('Participation failed. Server error.', 'Error');
     }

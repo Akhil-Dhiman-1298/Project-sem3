@@ -75,16 +75,14 @@ function TaskForm({ formData, setFormData, onSubmit, onClose, editingTask }) {
                         </div>
 
                         <div className="form-group">
-                          <label>Assignee</label>
-                                <input
-                                 type="number"
-                                name="assignee"
-                                value={formData.assignee}
-                                onChange={handleChange}
-                                placeholder="Enter member ID (1-4)"
-                                min="1"
-                                max="4"
-/>
+                          <label>Assignee (Username)</label>
+                          <input
+                            type="text"
+                            name="assignee"
+                            value={formData.assignee}
+                            onChange={handleChange}
+                            placeholder="e.g. leader, user1"
+                          />
                         </div>
                     </div>
 

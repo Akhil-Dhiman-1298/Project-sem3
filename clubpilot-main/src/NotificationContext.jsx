@@ -1,4 +1,3 @@
-// src/NotificationContext.jsx
 import React, { createContext, useState, useContext, useEffect } from 'react';
 
 const NotificationContext = createContext();
@@ -9,14 +8,16 @@ export const NotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
 
-  // 🔥 Dynamic User ID (Login ke baad sessionStorage me save hoga)
-  const userId = sessionStorage.getItem('userId') || 1; 
+  // 🔥 FIX: Fetch username instead of ID
+  const currentUser = sessionStorage.getItem('username'); 
 
-  // Jab bhi userId change ho ya page load ho, notifications fetch karo
   useEffect(() => {
     const fetchNotifications = async () => {
+      if (!currentUser) return; 
+      
       try {
-        const res = await fetch(`http://localhost:5000/api/notifications/${userId}`);
+        // Now we pass the username in the URL
+        const res = await fetch(`http://localhost:5000/api/notifications/${currentUser}`);
         if (res.ok) {
           const data = await res.json();
           setNotifications(data);
@@ -25,18 +26,13 @@ export const NotificationProvider = ({ children }) => {
         console.error("Failed to fetch notifications", err);
       }
     };
-    if (userId) fetchNotifications();
-  }, [userId]);
+    fetchNotifications();
+  }, [currentUser]);
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
-  // Mark Single Notification as Read
   const markAsRead = async (id) => {
-    // Optimistic UI Update (Fauran UI me read ho jayega)
-    setNotifications(prev => 
-      prev.map(n => n.id === id ? { ...n, isRead: true } : n)
-    );
-    // Backend API call
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
     try {
       await fetch(`http://localhost:5000/api/notifications/${id}/read`, { method: 'PATCH' });
     } catch (err) {
@@ -44,13 +40,10 @@ export const NotificationProvider = ({ children }) => {
     }
   };
 
-  // Mark All Notifications as Read
   const markAllAsRead = async () => {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-    // Note: Agar tu chahe toh backend API me ek loop chala sakta hai, par abhi local UI update rakh le
   };
 
-  // Add Notification (Agar frontend se koi custom notif add karna ho)
   const addNotification = async (notification) => {
     const newNotif = { 
       ...notification, 
@@ -59,16 +52,14 @@ export const NotificationProvider = ({ children }) => {
       createdAt: new Date().toISOString() 
     };
     
-    // UI me foran add karo
     setNotifications(prev => [newNotif, ...prev]);
 
-    // Backend me save karo
     try {
       await fetch('http://localhost:5000/api/notifications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: notification.user_id || userId, 
+          user_id: notification.user_id || currentUser, 
           type: notification.type,
           title: notification.title,
           message: notification.message,

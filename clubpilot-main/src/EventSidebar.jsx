@@ -27,11 +27,10 @@ function EventSidebar({ goToLanding, goToProfile, role, goToLogin, goToTasks, go
             <i className="fa-solid fa-calendar-check"></i> Events
           </a>
 
-          {(role === 'admin' || role === 'leader' || role === 'user') && (
-            <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); goToTasks(); }}>
-              <i className="fa-solid fa-list-check"></i> Tasks
-            </a>
-          )}
+          {/* 🔥 TASKS - NOW VISIBLE FOR EVERYONE (Admin, Leader, User) */}
+          <a href="#" className="nav-link" onClick={(e) => { e.preventDefault(); goToTasks(); }}>
+            <i className="fa-solid fa-list-check"></i> Tasks
+          </a>
 
           <div className="divider"></div>
           {role?.toLowerCase() === 'admin' && (
@@ -41,7 +40,6 @@ function EventSidebar({ goToLanding, goToProfile, role, goToLogin, goToTasks, go
           )}
         </div>
 
-        {/* 🔥 Bell aur Profile Card ek saath */}
         <div className="sidebar-bottom-wrapper">
           <SidebarProfileCard 
             goToProfile={goToProfile} 

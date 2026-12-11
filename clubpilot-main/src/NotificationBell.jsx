@@ -1,11 +1,7 @@
-// src/NotificationBell.jsx
 import React from 'react';
 import { useNotifications } from './NotificationContext';
-// ❌ NotificationPanel ka import hata diya
-
 const NotificationBell = ({ role }) => {
   const { unreadCount, setIsPanelOpen } = useNotifications();
-
   return (
     <div className="notification-bell" onClick={() => setIsPanelOpen(true)} title="Notifications">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
