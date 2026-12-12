@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import './EventPage.css';
 import { useTheme } from './ThemeContext';

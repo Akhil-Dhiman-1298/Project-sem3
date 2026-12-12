@@ -34,7 +34,8 @@ const nextMemberNo = (isCore, skipId, done) => {
     const max = r[0].maxId;
     if (isCore) {
       return done(null, max ? max + 1 : 100);
-    } else {
+    } 
+    else {
       const nextVal = max === 99 ? 200 : (max || 0) + 1;
       done(null, nextVal);
     }
@@ -126,13 +127,10 @@ app.get('/api/members', (req, res) => {
 app.patch('/api/members/:id/role', (req, res) => {
   const { role } = req.body;
   const userId = req.params.id;
-  
   if (role === 'admin' || role === 'leader') return res.status(403).json({ error: 'Cannot assign admin or leader roles.' });
-
   db.query('SELECT username, role AS old_role FROM users WHERE id = ?', [userId], (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
     if (results.length === 0) return res.status(404).json({ error: 'User not found' });
-    
     const { username, old_role } = results[0];
     if (old_role === 'admin' || old_role === 'leader') {
       return res.status(403).json({ error: 'Admin and Leader roles cannot be changed.' });
@@ -191,7 +189,8 @@ app.post('/api/tasks', (req, res) => {
       if (err || !id) return res.status(404).json({ error: 'Assignee username not found' });
       insertTask(id);
     });
-  } else {
+  } 
+  else {
     insertTask(null);
   }
 });
@@ -342,7 +341,6 @@ app.get('/api/admin/ongoing-events', (req, res) => {
 app.post('/api/admin/workflow', (req, res) => {
   const { leader_id, type, message, deadline } = req.body;
   if (!leader_id || !message || !deadline) return res.status(400).json({ error: 'Leader, message and deadline are required' });
-
   const title = `${type} Request`;
   const sql = `INSERT INTO tasks (title, description, assigned_to, due_date, status, priority, created_by) VALUES (?, ?, ?, ?, 'Pending', 'High', ?)`;
   db.query(sql, [title, `Admin request: ${message}`, leader_id, deadline, 1], (err, result) => {
@@ -365,12 +363,9 @@ const people = (statuses) => `COALESCE((SELECT JSON_ARRAYAGG(CONCAT(u.role, '_',
   WHERE ep.event_id = e.id AND ep.attendance_status IN (${statuses})), JSON_ARRAY())`;
 
 const verifiedPeople = `COALESCE((SELECT JSON_ARRAYAGG(CONCAT(u.role, '_', u.member_id))
-  FROM users u
-  WHERE u.id IN (
-    SELECT ep_sub.user_id 
-    FROM event_participants ep_sub 
-    WHERE ep_sub.event_id = e.id AND ep_sub.verified_by_core_member = 1
-  )), JSON_ARRAY())`;
+  FROM event_participants ep 
+  JOIN users u ON u.id = ep.user_id
+  WHERE ep.event_id = e.id AND ep.verified_by_core_member = 1), JSON_ARRAY())`;
 
 const EVENT_SQL = `
   SELECT e.id, e.title, DATE_FORMAT(e.date, '%Y-%m-%d') AS date,
@@ -475,7 +470,7 @@ app.patch('/api/events/:id', (req, res) => {
   res.json({ success: true });
 });
 
-// 🔥 FIXED ROUTE: Removed strict 'ongoing' check and fixed ID mapping
+// 🔥 FIXED ROUTE: Only shows 'pending' attendance for 'ongoing' events
 app.get('/api/core-member/pending-verifications', (req, res) => {
   const sql = `
     SELECT 
@@ -489,6 +484,7 @@ app.get('/api/core-member/pending-verifications', (req, res) => {
     JOIN users u ON u.id = ep.user_id
     WHERE ep.attendance_status = 'pending' 
       AND (ep.verified_by_core_member = 0 OR ep.verified_by_core_member IS NULL)
+      AND e.status = 'ongoing'
     ORDER BY e.date DESC
   `;
   

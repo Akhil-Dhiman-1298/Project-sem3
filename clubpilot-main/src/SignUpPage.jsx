@@ -15,8 +15,7 @@ function SignUpPage({ goToLogin }) {
   
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({ username: '', email: '', phone: '', password: '', confirmPassword: '', general: '' });
-  
-  // State for the custom success popup
+
   const [successPopup, setSuccessPopup] = useState(false);
 
   const handleSignUp = async (e) => {
@@ -59,7 +58,8 @@ function SignUpPage({ goToLogin }) {
       setSuccessPopup(true);
       setLoading(false);
 
-    } catch (err) {
+    } 
+    catch (err) {
       console.error(err);
       setErrors({ ...newErrors, general: 'Server error. Backend is offline.' });
       setLoading(false);
