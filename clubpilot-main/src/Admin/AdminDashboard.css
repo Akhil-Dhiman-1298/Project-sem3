@@ -5975,3 +5975,105 @@
     margin: 0 !important;
   }
 }
+
+
+/* ===== Admin Workflow: dark mode ===== */
+.dark .admin-workflow-page { color: #e2e8f0 !important; }
+.dark .admin-workflow-page h1 { color: #a78bfa !important; }
+.dark .admin-workflow-page h2,
+.dark .workflow-types-card > div { color: #f8fafc !important; }
+.dark .admin-workflow-page header p,
+.dark .workflow-recent-card p,
+.dark .admin-workflow-page > section p { color: #94a3b8 !important; }
+.dark .workflow-recent-card p:first-child { color: #e2e8f0 !important; }
+.dark .admin-workflow-page label { color: #cbd5e1 !important; }
+
+/* cards and dividers */
+.dark .admin-workflow-page section {
+  background: #111827 !important;
+  border-color: #334155 !important;
+}
+.dark .admin-workflow-page section div { border-bottom-color: #334155 !important; }
+
+/* request type buttons */
+.dark .type-btn { background: transparent !important; color: #cbd5e1 !important; }
+.dark .type-btn:hover { background: #1e293b !important; color: white !important; }
+.dark .type-btn.active {
+  background: #3730a3 !important;
+  border-color: #6366f1 !important;
+  color: white !important;
+}
+
+/* inputs and dropdowns */
+.dark .admin-workflow-page textarea,
+.dark .admin-workflow-page input,
+.dark .admin-workflow-page select {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #e2e8f0 !important;
+  color-scheme: dark;
+}
+
+/* member table */
+.dark .admin-workflow-page .admin-table,
+.dark .admin-workflow-page .admin-table tr,
+.dark .admin-workflow-page .admin-table td {
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+.dark .admin-workflow-page .admin-table th {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+.dark .admin-workflow-page td span { color: #94a3b8 !important; }
+
+/* stat boxes */
+.dark .admin-workflow-page td:nth-child(2) > div > div {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+.dark .admin-workflow-page td:nth-child(2) strong { color: #f8fafc !important; }
+
+.admin-layout.dark .sidebar .brand-name span {
+    color: #f97316 !important;
+}
+
+.admin-layout.dark .sidebar .nav-link.active svg,
+.admin-layout.dark .sidebar .nav-link.active:hover svg {
+    color: #f97316 !important;
+    stroke: #f97316 !important;
+}
+
+/* Task status badges in dark mode */
+.admin-layout.dark table td span[style*="rgb(220, 252, 231)"] {   /* Completed */
+  background: #064e3b !important;
+  color: #6ee7b7 !important;
+}
+
+/* Member table: avatars and spacing in dark mode */
+.admin-layout.dark .admin-workflow-page .admin-table td:first-child > div > div:first-child {
+  background: #3730a3 !important;
+  color: #f97316 !important;
+  border: 1px solid #6366f1 !important;
+}
+
+.admin-layout.dark .admin-workflow-page .admin-table th,
+.admin-layout.dark .admin-workflow-page .admin-table td {
+  padding: 14px 20px !important;
+}
+
+.admin-layout.dark table td span[style*="rgb(224, 231, 255)"] {   /* In Progress */
+  background: #312e81 !important;
+  color: #c7d2fe !important;
+}
+
+.admin-layout.dark table td span[style*="rgb(254, 243, 199)"] {   /* Pending */
+  background: #78350f !important;
+  color: #fde68a !important;
+}
+
+.admin-layout .admin-notification-wrapper {
+  display: none !important;
+}
