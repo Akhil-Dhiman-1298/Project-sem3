@@ -512,7 +512,7 @@ app.patch('/api/events/:id/verify-attendance', (req, res) => {
     UPDATE event_participants ep 
     JOIN users u ON u.id = ep.user_id 
     SET ep.verified_by_core_member = 1 
-    WHERE ep.event_id = ? AND (u.member_id = ? OR u.id = ?)
+    WHERE ep.event_id = ? AND (u.member_id = ?)
   `;
   
   db.query(sql, [id, numericId, numericId], (err) => {
