@@ -70,7 +70,7 @@ app.post('/api/login', (req, res) => {
 
 app.post('/api/signup', (req, res) => {
   const { username, password, email, phone, role, bio, location } = req.body;
-  const isCore = role === 'core-member' || username.toLowerCase().includes('member');
+  const isCore = role === 'core-member';
   
   nextMemberNo(isCore, 0, (err, memberId) => {
     if (err) return res.status(500).json({ error: 'Database error' });
