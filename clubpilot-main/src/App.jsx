@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import './clubpilot.css';
-import './App.css';
 import AdminDashboard from './Admin/AdminDashboard';
 import { AdminProvider } from './Admin/AdminContext';
 import ProfilePage from './ProfilePage';
@@ -27,13 +26,12 @@ import MembersDashboard from './Members/pages/MembersDashboard';
 import MemberSidebar from './MemberSidebar';
 import './Members/Members.css';
 import MemberPage from './MemberPage';
-import { initialTasks } from './Members/data/taskData';
 import Analytics from './Analytics';
 import { useTheme } from './ThemeContext'; 
 import { eventsReducer, initialEventsState } from './eventsReducer';
 import { NotificationProvider } from './NotificationContext';
 
-// 🔥 FIX 1: Added '/member/verification' to protected paths
+
 const PROTECTED_PATHS = ['/events', '/tasks', '/members', '/analytics', '/profile', '/member/dashboard', '/member/club', '/member/tasks', '/member/events', '/member/verification', '/admin'];
 const isProtectedPath = (p) => /^\/events\/\d+$/.test(p) || PROTECTED_PATHS.includes(p);
 
@@ -47,14 +45,24 @@ function AppContent() {
   const [currentMemberId, setCurrentMemberId] = useState(() => sessionStorage.getItem('currentMemberId') || null);
   const [logoutModal, setLogoutModal] = useState(false);
 
-  const [tasks, setTasks] = useState(() => {
-    const saved = localStorage.getItem('tasks');
-    return saved ? JSON.parse(saved) : initialTasks;
-  });
-  
+  // 🔥 Tasks ab database se fetch honge
+  const [tasks, setTasks] = useState([]);
+
+  const fetchTasks = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/tasks');
+      if (res.ok) {
+        const data = await res.json();
+        setTasks(data);
+      }
+    } catch (err) {
+      console.error("Error fetching tasks:", err);
+    }
+  };
+
   useEffect(() => {
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-  }, [tasks]);
+    fetchTasks();
+  }, []);
 
   const [events, dispatch] = useReducer(eventsReducer, initialEventsState);
 
@@ -69,20 +77,8 @@ function AppContent() {
     }
   };
 
-  const fetchTasks = async () => {
-    try {
-      const res = await fetch('http://localhost:5000/api/tasks');
-      if (!res.ok) throw new Error("Failed to fetch tasks");
-      const data = await res.json();
-      if (Array.isArray(data)) setTasks(data);
-    } catch (err) {
-      console.error("🔥 TASKS FETCH ERROR:", err.message);
-    }
-  };
-
   useEffect(() => {
     fetchEvents();
-    fetchTasks();
     window.addEventListener('focus', fetchEvents);
     return () => window.removeEventListener('focus', fetchEvents);
   }, []);
@@ -146,6 +142,7 @@ function AppContent() {
       setCurrentMemberId(null);
       sessionStorage.removeItem('userRole');
       sessionStorage.removeItem('currentMemberId');
+      sessionStorage.removeItem('userId');
       navigate('/', { replace: true });
     }, 300);
   };
@@ -170,33 +167,19 @@ function AppContent() {
       <div className={darkMode ? "main-layout dark" : "main-layout"}>
         <EventSidebar goToLanding={goToLanding} goToProfile={goToProfile} role={role} goToLogin={goToLogin} goToTasks={goToTasks} goToMembers={goToMembers} goToAdmin={goToAdmin} />
         <div className="content-area" style={{ paddingTop: '0px' }}>
-          <EventPage 
-            role={role} 
-            events={events} 
-            setEvents={(val) => dispatch({ type: 'SET_EVENTS', payload: val })} 
-            goToAnalytics={goToAnalytics} 
-            onEventClick={goToEventDetail} 
-            currentMemberId={currentMemberId} 
-            dispatch={dispatch}
-            onRefresh={fetchEvents}
-          />
+          <EventPage role={role} events={events} setEvents={(val) => dispatch({ type: 'SET_EVENTS', payload: val })} goToAnalytics={goToAnalytics} onEventClick={goToEventDetail} currentMemberId={currentMemberId} dispatch={dispatch} onRefresh={fetchEvents} />
         </div>
       </div>
     );
   }
 
   if (isEventDetail) {
+    const selectedEvent = events.find(e => String(e.id) === String(selectedEventId));
     return (
       <div className={darkMode ? "main-layout dark" : "main-layout"}>
         <EventSidebar goToLanding={goToLanding} goToProfile={goToProfile} role={role} goToLogin={goToLogin} goToTasks={goToTasks} goToMembers={goToMembers} goToAdmin={goToAdmin} />
         <div className="content-area" style={{ paddingTop: '0px' }}>
-          <EventDetailPage 
-            eventId={selectedEventId} 
-            onBack={goToEvents} 
-            role={role} 
-            currentMemberId={currentMemberId} 
-            dispatch={dispatch} 
-          />
+          <EventDetailPage event={selectedEvent} eventId={selectedEventId} onBack={goToEvents} role={role} currentMemberId={currentMemberId} dispatch={dispatch} onRefresh={fetchEvents} />
         </div>
       </div>
     );
@@ -248,7 +231,7 @@ function AppContent() {
       <div className={darkMode ? "main-layout dark" : "main-layout"}>
         <TaskSidebar goToLanding={goToLanding} goToProfile={goToProfile} role={role} goToLogin={goToLogin} goToEvents={goToEvents} goToMembers={goToMembers} goToAdmin={goToAdmin} />
         <div className="content-area" style={{ paddingTop: '0px' }}>
-          <TaskPage role={role} tasks={tasks} setTasks={setTasks} currentMemberId={currentMemberId} onRefresh={fetchTasks} />
+          <TaskPage role={role} tasks={tasks} setTasks={setTasks} />
         </div>
       </div>
     );
@@ -265,7 +248,7 @@ function AppContent() {
     );
   }
 
-  // 🔥 FIX 3: Updated the main fallback MemberSidebar to include Verification path
+
   return (
     <div className={darkMode ? "main-layout dark" : "main-layout"}>
       {!role ? (

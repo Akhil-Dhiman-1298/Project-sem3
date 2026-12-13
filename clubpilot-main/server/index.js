@@ -70,7 +70,7 @@ app.post('/api/login', (req, res) => {
 
 app.post('/api/signup', (req, res) => {
   const { username, password, email, phone, role, bio, location } = req.body;
-  const isCore = role === 'core-member' || username.toLowerCase().includes('member');
+  const isCore = role === 'core-member';
   
   nextMemberNo(isCore, 0, (err, memberId) => {
     if (err) return res.status(500).json({ error: 'Database error' });
@@ -136,7 +136,7 @@ app.patch('/api/members/:id/role', (req, res) => {
       return res.status(403).json({ error: 'Admin and Leader roles cannot be changed.' });
     }
 
-    const isCore = role === 'core-member' || username.toLowerCase().includes('member');
+    const isCore = role === 'core-member';
     
     nextMemberNo(isCore, userId, (err, memberId) => {
       if (err) return res.status(500).json({ error: err.message });
@@ -471,6 +471,7 @@ app.patch('/api/events/:id', (req, res) => {
 });
 
 // 🔥 FIXED ROUTE: Only shows 'pending' attendance for 'ongoing' events
+
 app.get('/api/core-member/pending-verifications', (req, res) => {
   const sql = `
     SELECT 
@@ -512,10 +513,10 @@ app.patch('/api/events/:id/verify-attendance', (req, res) => {
     UPDATE event_participants ep 
     JOIN users u ON u.id = ep.user_id 
     SET ep.verified_by_core_member = 1 
-    WHERE ep.event_id = ? AND (u.member_id = ? OR u.id = ?)
+    WHERE ep.event_id = ? AND (u.member_id = ?)
   `;
   
-  db.query(sql, [id, numericId, numericId], (err) => {
+  db.query(sql, [id, numericId], (err) => {
     if (err) return res.status(500).json({ error: 'Database error' });
     res.json({ success: true });
   });
@@ -587,7 +588,8 @@ app.get('/api/users/:id/profile-stats', async (req, res) => {
       result.tasksCreated = await count("SELECT COUNT(*) AS c FROM tasks WHERE created_by = ? OR description LIKE '%Admin request:%'", [userId]);
       const [act] = await q.query("SELECT id, title, DATE_FORMAT(date, '%Y-%m-%d') AS event_date, 'organized' AS kind FROM events WHERE created_by = ? ORDER BY date DESC LIMIT 20", [userId]);
       result.activity = act;
-    } else {
+    } 
+    else {
       result.eventsJoined = await count("SELECT COUNT(*) AS c FROM event_participants WHERE user_id = ? AND attendance_status != 'rejected'", [userId]);
       result.eventsAttended = await count("SELECT COUNT(*) AS c FROM event_participants WHERE user_id = ? AND attendance_status = 'attended'", [userId]);
       result.tasksCompleted = await count("SELECT COUNT(*) AS c FROM tasks WHERE assigned_to = ? AND LOWER(status) = 'completed'", [userId]);
@@ -597,7 +599,8 @@ app.get('/api/users/:id/profile-stats', async (req, res) => {
       result.activity = act;
     }
     res.json(result);
-  } catch (err) {
+  } 
+  catch (err) {
     res.status(500).json({ error: err.message });
   }
 });

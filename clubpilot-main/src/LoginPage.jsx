@@ -26,25 +26,15 @@ function LoginPage({ onLogin, goToSignUp }) {
     let newErrors = { username: '', password: '', general: '' };
     let hasError = false;
 
-    if (!username.trim()) {
-      newErrors.username = 'Username is required';
-      hasError = true;
-    }
-    if (!password.trim()) {
-      newErrors.password = 'Password is required';
-      hasError = true;
-    }
+    if (!username.trim()) { newErrors.username = 'Username is required'; hasError = true; }
+    if (!password.trim()) { newErrors.password = 'Password is required'; hasError = true; }
 
-    if (hasError) {
-      setErrors(newErrors);
-      return;
-    }
+    if (hasError) { setErrors(newErrors); return; }
 
     setErrors({ username: '', password: '', general: '' });
     setLoading(true);
 
     try {
-      // Node.js Backend API Call
       const res = await fetch('http://localhost:5000/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -59,15 +49,17 @@ function LoginPage({ onLogin, goToSignUp }) {
         return;
       }
 
-      // Success: Data save karo sessionStorage me
       sessionStorage.setItem('username', data.username);
       sessionStorage.setItem('userRole', data.role);
+      sessionStorage.setItem('userId', data.id); // 🔥 User ID save
+      
       if (data.member_id) {
         sessionStorage.setItem('currentMemberId', data.member_id);
+      } else {
+        sessionStorage.setItem('currentMemberId', data.id); 
       }
 
-      // App.jsx wale parent component ko batao
-      onLogin(data.role, data.member_id);
+      onLogin(data.role, data.member_id || data.id);
 
     } catch (err) {
       console.error(err);
@@ -77,19 +69,12 @@ function LoginPage({ onLogin, goToSignUp }) {
     }
   };
 
-  // 🔥 Yahan ye 2 functions add kiye hain taaki ReferenceError fix ho jaye
-  const handleUsernameKeyDown = (e) => {
-    if (e.key === 'Enter') passwordRef.current?.focus();
-  };
-
-  const handlePasswordKeyDown = (e) => {
-    if (e.key === 'Enter') handleLogin();
-  };
+  const handleUsernameKeyDown = (e) => { if (e.key === 'Enter') passwordRef.current?.focus(); };
+  const handlePasswordKeyDown = (e) => { if (e.key === 'Enter') handleLogin(); };
 
   return (
     <div className={`login-page ${darkMode ? 'dark-mode' : ''}`}>
       <div className="login-shell">
-        
         <div className="login-intro">
           <div className="login-intro-content" data-aos="fade-up" data-aos-delay="150">
             <div className="login-wordmark">Club<span>Pilot</span></div>
@@ -111,46 +96,21 @@ function LoginPage({ onLogin, goToSignUp }) {
           </div>
 
           <input
-            id="username"
-            ref={usernameRef}
-            type="text"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => {
-              setUsername(e.target.value);
-              if (errors.username || errors.general) setErrors({ ...errors, username: '', general: '' });
-            }}
-            onKeyDown={handleUsernameKeyDown}
-            className={errors.username || errors.general ? 'input-error' : ''}
-            style={{ marginTop: '16px' }} 
+            id="username" ref={usernameRef} type="text" placeholder="Username" value={username}
+            onChange={(e) => { setUsername(e.target.value); if (errors.username || errors.general) setErrors({ ...errors, username: '', general: '' }); }}
+            onKeyDown={handleUsernameKeyDown} className={errors.username || errors.general ? 'input-error' : ''} style={{ marginTop: '16px' }} 
           />
-          <div className="error-space">
-            {errors.username && <span className="error-text">{errors.username}</span>}
-          </div>
+          <div className="error-space">{errors.username && <span className="error-text">{errors.username}</span>}</div>
 
           <input
-            id="password"
-            ref={passwordRef}
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (errors.password || errors.general) setErrors({ ...errors, password: '', general: '' });
-            }}
-            onKeyDown={handlePasswordKeyDown}
-            className={errors.password || errors.general ? 'input-error' : ''}
+            id="password" ref={passwordRef} type="password" placeholder="Password" value={password}
+            onChange={(e) => { setPassword(e.target.value); if (errors.password || errors.general) setErrors({ ...errors, password: '', general: '' }); }}
+            onKeyDown={handlePasswordKeyDown} className={errors.password || errors.general ? 'input-error' : ''}
           />
-          <div className="error-space">
-            {errors.password && <span className="error-text">{errors.password}</span>}
-          </div>
+          <div className="error-space">{errors.password && <span className="error-text">{errors.password}</span>}</div>
 
           <div style={{ minHeight: '58px', display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-            {errors.general && (
-              <div className="general-error-box" style={{ width: '100%', margin: 0 }}>
-                {errors.general}
-              </div>
-            )}
+            {errors.general && <div className="general-error-box" style={{ width: '100%', margin: 0 }}>{errors.general}</div>}
           </div>
 
           <button className="login-submit" type="submit" disabled={loading}>
@@ -158,19 +118,11 @@ function LoginPage({ onLogin, goToSignUp }) {
           </button>
 
           <div className="login-footer">
-            <p>
-              Don't have an account?{' '}
-              <a href="#" onClick={(e) => { e.preventDefault(); goToSignUp(); }}>
-                Create one
-              </a>
-            </p>
+            <p>Don't have an account? <a href="#" onClick={(e) => { e.preventDefault(); goToSignUp(); }}>Create one</a></p>
           </div>
 
           <div className="demo-creds">
-            <div className="demo-title">
-              <span>Demo access</span>
-              <small>For project testing</small>
-            </div>
+            <div className="demo-title"><span>Demo access</span><small>For project testing</small></div>
             <div className="credential-row"><span>Admin</span><code>admin / 686admin123</code></div>
             <div className="credential-row"><span>Leader</span><code>leader / 686leader123</code></div>
             <div className="credential-row"><span>User 1</span><code>user1 / 686user1</code></div>
@@ -178,7 +130,6 @@ function LoginPage({ onLogin, goToSignUp }) {
             <div className="credential-row"><span>Core Member 1</span><code>member1 / 686member1</code></div>
           </div>
         </form>
-
       </div>
     </div>
   );
