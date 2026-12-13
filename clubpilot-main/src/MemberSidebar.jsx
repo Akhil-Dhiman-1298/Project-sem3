@@ -1,9 +1,12 @@
 import React from 'react';
+import { useNavigate, Link } from 'react-router-dom'; // Import Link
 import SidebarProfileCard from './SidebarProfileCard';
 import NotificationBell from './NotificationBell';
-import NotificationPanel from './NotificationPanel'; // 🔥 Import add karo
+import NotificationPanel from './NotificationPanel';
 
-function MemberSidebar({ goToHome, goToCoreMember, goToCoreClub, goToTasks, goToEvents, goToProfile, currentPage, role }) {
+function MemberSidebar({ goToProfile, currentPage }) {
+  const navigate = useNavigate();
+
   return (
     <>
       <aside className={`sidebar`}>
@@ -12,25 +15,22 @@ function MemberSidebar({ goToHome, goToCoreMember, goToCoreClub, goToTasks, goTo
             <div className="brand-name">Club<span>Pilot</span></div>
           </div>
 
-          <a href="#" className={`nav-link ${currentPage === 'landing' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToHome(); }}>
+          <Link to="/" className={`nav-link ${currentPage === 'landing' ? 'active' : ''}`}>
             <i className="fa-solid fa-layer-group"></i> Overview
-          </a>
+          </Link>
 
-          <a href="#" className={`nav-link ${currentPage === 'hub' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToCoreMember(); }}>
-            <i className="fa-solid fa-gauge"></i> Dashboard
-          </a>
-
-          <a href="#" className={`nav-link ${currentPage === 'club' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToCoreClub(); }}>
-            <i className="fa-solid fa-users-rectangle"></i> Club
-          </a>
-
-          <a href="#" className={`nav-link ${currentPage === 'tasks' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToTasks(); }}>
+          <Link to="/member/tasks" className={`nav-link ${currentPage === 'tasks' ? 'active' : ''}`}>
             <i className="fa-solid fa-list-check"></i> Tasks
-          </a>
+          </Link>
 
-          <a href="#" className={`nav-link ${currentPage === 'events' ? 'active' : ''}`} onClick={(e) => { e.preventDefault(); goToEvents(); }}>
+          <Link to="/member/events" className={`nav-link ${currentPage === 'events' ? 'active' : ''}`}>
             <i className="fa-solid fa-calendar-check"></i> Events
-          </a>
+          </Link>
+
+          <Link to="/member/verification" className={`nav-link ${currentPage === 'verification' ? 'active' : ''}`}>
+            <i className="fa-solid fa-clipboard-user"></i> Verification
+          </Link>
+          
         </div>
 
         <div className="sidebar-bottom-wrapper">
@@ -44,7 +44,6 @@ function MemberSidebar({ goToHome, goToCoreMember, goToCoreClub, goToTasks, goTo
         </div>
       </aside>
 
-      {/* 🔥 Panel ko sidebar ke bahar rakha hai taaki pure screen pe khule */}
       <NotificationPanel currentUserRole="core-member" />
     </>
   );

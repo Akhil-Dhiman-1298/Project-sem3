@@ -17,6 +17,8 @@ function MembersDashboard() {
       if (res.ok) {
         const data = await res.json();
         setMembers(data);
+      } else {
+        console.error("Failed to fetch members. Status:", res.status);
       }
     } catch (err) {
       console.error("Error fetching members:", err);
@@ -39,21 +41,29 @@ function MembersDashboard() {
   const confirmRoleChange = async () => {
     const { member, newRole } = confirmModal;
     try {
-      await fetch(`http://localhost:5000/api/members/${member.id}/role`, {
+      const res = await fetch(`http://localhost:5000/api/members/${member.id}/role`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role: newRole })
       });
       
+      if (!res.ok) {
+        const errData = await res.json();
+        alert(errData.error || "Failed to change role.");
+        setConfirmModal({ isOpen: false, member: null, newRole: "" });
+        return;
+      }
+
       // UI turant update karo
       setMembers(members.map(m => m.id === member.id ? { ...m, role: newRole } : m));
       
-      // 🔥 FIX: Backend se naya data fetch karo taaki naya member_id bhi aa jaye
+      // Backend se naya data fetch karo taaki naya member_id bhi aa jaye
       fetchMembers(); 
 
       setConfirmModal({ isOpen: false, member: null, newRole: "" });
     } catch (err) {
       console.error("Error changing role:", err);
+      alert("Server error while changing role.");
     }
   };
 
@@ -64,7 +74,7 @@ function MembersDashboard() {
   });
 
   const totalMembers = members.length;
-  const coreMembers = members.filter(m => m.role === 'core-member' || m.role === 'leader').length;
+  const coreMembers = members.filter(m => m.role === 'core-member').length; // Fixed logic
   const admins = members.filter(m => m.role === 'admin').length;
 
   if (loading) return <div style={{ padding: '40px', textAlign: 'center' }}>Loading members...</div>;
@@ -108,9 +118,9 @@ function MembersDashboard() {
               onChange={(event) => setSearchTerm(event.target.value)}
             />
 
+            {/* Removed Admin from filter */}
             <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)}>
               <option value="All">All Roles</option>
-              <option value="admin">Admin</option>
               <option value="leader">Leader</option>
               <option value="core-member">Core Member</option>
               <option value="user">User</option>

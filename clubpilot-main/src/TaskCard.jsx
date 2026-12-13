@@ -4,12 +4,17 @@ function TaskCard({ task, onDelete, onEdit, onComplete }) {
     const [menuOpen, setMenuOpen] = useState(false);
 
     const displayDate = task.deadline || "No deadline";
-    const displayAssignee = task.assignee_name || "Unassigned";
+    const displayAssignee = String(task.assignee_name || "Unassigned");
     const isCompleted = task.status?.toLowerCase() === 'completed';
     
     const currentUser = sessionStorage.getItem("username");
     const currentRole = sessionStorage.getItem("userRole");
-    const isMyTask = displayAssignee.toLowerCase() === currentUser?.toLowerCase();
+    
+    // 🔥 THE FIX: Trim spaces and force lowercase
+    const safeAssignee = displayAssignee.trim().toLowerCase();
+    const safeUser = String(currentUser || '').trim().toLowerCase();
+    
+    const isMyTask = safeAssignee === safeUser;
     const canManage = currentRole === 'admin' || currentRole === 'leader';
 
     return (
@@ -25,7 +30,6 @@ function TaskCard({ task, onDelete, onEdit, onComplete }) {
                         {displayDate}
                     </span>
 
-                    {/* 🔥 MENU SIRF ADMIN/LEADER KE LIYE */}
                     {canManage && (
                         <>
                             <button className="task-menu-btn" onClick={() => setMenuOpen(!menuOpen)}>
@@ -69,8 +73,8 @@ function TaskCard({ task, onDelete, onEdit, onComplete }) {
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                    {/* 🔥 MARK DONE BUTTON (No Tick Icon) */}
-                    {!isCompleted && isMyTask && onComplete && (
+                    {/* 🔥 THE FIX: Only show if not completed and (it's their task OR they are admin/leader) */}
+                    {!isCompleted && (isMyTask || canManage) && onComplete && (
                         <button 
                             onClick={() => onComplete(task)}
                             style={{
@@ -92,7 +96,7 @@ function TaskCard({ task, onDelete, onEdit, onComplete }) {
                         </button>
                     )}
 
-                    <span className={`status-badge ${task.status?.toLowerCase().replace(" ", "-") || 'pending'}`}>
+                    <span className={`status-badge ${task.status?.toLowerCase().replace(/\s+/g, "-") || 'pending'}`}>
                         {task.status || 'Pending'}
                     </span>
                 </div>

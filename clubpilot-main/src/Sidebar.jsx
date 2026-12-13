@@ -17,11 +17,7 @@ function Sidebar({ goToEvents, goToLogin, goToLanding, goToProfile, role, goToTa
             <i className="fa-solid fa-layer-group"></i> Overview
           </a>
 
-          {(role === 'admin' || role === 'leader') && (
-            <a href="#" className={`nav-link ${currentPage === 'members' ? 'active' : ''}`} onClick={goToMembers}>
-              <i className="fa-solid fa-users"></i> Members
-            </a>
-          )}
+
 
           <a href="#" className={`nav-link ${currentPage === 'events' ? 'active' : ''}`} onClick={goToEvents}>
             <i className="fa-solid fa-calendar-check"></i> Events

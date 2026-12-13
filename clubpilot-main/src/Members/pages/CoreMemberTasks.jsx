@@ -1,7 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import "../Members.css";
 
-// 🔥 Date format karne ke liye helper function
 const formatDate = (dateString) => {
   if (!dateString) return "No deadline";
   const d = new Date(dateString);
@@ -14,27 +13,27 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
   const [selectedTask, setSelectedTask] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
 
-  // 🔥 Database se user ka data fetch karo
   useEffect(() => {
     const username = sessionStorage.getItem('username');
+    const role = sessionStorage.getItem('userRole');
     if (username) {
       setCurrentUser({
-        name: username, 
-        club: "ACM", // (Agar DB me club nahi hai, toh default rakh de)
+        name: username,
+        role: role,
+        club: "ACM",
         team: "Technical Team"
       });
     }
   }, []);
 
-  // 🔥 Filter: assigned_to (username) se match karo
+  // 🔥 FIX: Filter by username (assignee_name), not the integer ID
   const myTasks = useMemo(() => {
     const username = sessionStorage.getItem('username');
+    if (!username) return [];
     return tasks.filter(
-      (task) => 
-        String(task.assigned_to) === String(username) || 
-        String(task.assigned_to) === String(memberId)
+      (task) => String(task.assignee_name || '').toLowerCase() === String(username).toLowerCase()
     );
-  }, [tasks, memberId]);
+  }, [tasks]);
 
   const counts = {
     Pending: myTasks.filter((task) => task.status === "Pending").length,
@@ -45,15 +44,38 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
   const attentionTasks = myTasks.filter((task) => task.status === "Pending");
   const filteredTasks = activeTab === "All" ? myTasks : myTasks.filter((task) => task.status === activeTab);
 
-  const updateTaskStatus = async (taskId, newStatus) => {
+  // 🔥 FIX: Send full task data so the backend doesn't null fields
+  const updateTaskStatus = async (task, newStatus) => {
     try {
-      await fetch(`http://localhost:5000/api/tasks/${taskId}`, {
+      const currentUsername = sessionStorage.getItem('username');
+      const currentRole = sessionStorage.getItem('userRole');
+
+      // 🔥 FIX: Strip the ISO timezone format so MySQL accepts it
+      const cleanDate = task.due_date ? task.due_date.split('T')[0] : null;
+
+      const res = await fetch(`http://localhost:5000/api/tasks/${task.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({
+          title: task.title,
+          description: task.description,
+          priority: task.priority || 'Medium',
+          status: newStatus,
+          due_date: cleanDate, // 🔥 Use cleaned date
+          // assigned_to is intentionally omitted so the backend keeps the current one
+          requesting_user: currentUsername,
+          requesting_role: currentRole
+        })
       });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || "Failed to update task");
+        return;
+      }
+
       setTasks((currentTasks) =>
-        currentTasks.map((task) => task.id === taskId ? { ...task, status: newStatus } : task)
+        currentTasks.map((t) => t.id === task.id ? { ...t, status: newStatus } : t)
       );
     } catch (err) {
       console.error("Error updating task", err);
@@ -73,8 +95,8 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
   };
 
   const handleAction = (task) => {
-    if (task.status === "Pending") { updateTaskStatus(task.id, "In Progress"); return; }
-    if (task.status === "Submitted" || task.status === "Submitted for Review") { updateTaskStatus(task.id, "Completed"); return; }
+    if (task.status === "Pending") { updateTaskStatus(task, "In Progress"); return; }
+    if (task.status === "Submitted" || task.status === "Submitted for Review") { updateTaskStatus(task, "Completed"); return; }
     setSelectedTask(task);
   };
 
@@ -157,7 +179,7 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
                 <div className="core-member-task-main">
                   <div className="core-member-task-info">
                     <div className="core-task-top-line">
-                      <span className={`core-task-status ${task.status.toLowerCase().replace(/ /g, "-")}`}>{task.status}</span>
+                      <span className={`core-task-status ${(task.status || 'pending').toLowerCase().replace(/ /g, "-")}`}>{task.status}</span>
                       <span className={`core-priority ${(task.priority || "medium").toLowerCase()}`}>{task.priority || "Medium"}</span>
                     </div>
                     <h3>{task.title}</h3>
@@ -180,7 +202,6 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
 
       {selectedTask && (
         <div className="core-task-modal-overlay" onClick={() => setSelectedTask(null)}>
-          {/* 🔥 Dark Mode Fix in Modal */}
           <div 
             className="core-task-modal" 
             style={{ background: '#1e293b', color: '#e2e8f0', border: '1px solid #334155' }} 
@@ -197,7 +218,7 @@ function CoreMemberTasks({ memberId, tasks, setTasks }) {
               <div><span>Status</span><strong style={{ color: '#ffffff' }}>{selectedTask.status}</strong></div>
             </div>
             {selectedTask.status === "In Progress" && (
-              <button className="core-submit-button" onClick={() => { updateTaskStatus(selectedTask.id, "Completed"); setSelectedTask(null); }}>Mark Completed →</button>
+              <button className="core-submit-button" onClick={() => { updateTaskStatus(selectedTask, "Completed"); setSelectedTask(null); }}>Mark Completed →</button>
             )}
             {selectedTask.status === "Completed" && (
               <div 

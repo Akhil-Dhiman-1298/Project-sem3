@@ -1,33 +1,56 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 
 const NotificationContext = createContext();
-
 export const useNotifications = () => useContext(NotificationContext);
 
 export const NotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
-
-  // 🔥 FIX: Fetch username instead of ID
-  const currentUser = sessionStorage.getItem('username'); 
+  
+  const [dbUserId, setDbUserId] = useState(null);
+  const username = sessionStorage.getItem('username');
 
   useEffect(() => {
-    const fetchNotifications = async () => {
-      if (!currentUser) return; 
-      
+    if (!username) return;
+
+    const fetchRealId = async () => {
       try {
-        // Now we pass the username in the URL
-        const res = await fetch(`http://localhost:5000/api/notifications/${currentUser}`);
+        const res = await fetch('http://localhost:5000/api/members');
         if (res.ok) {
-          const data = await res.json();
-          setNotifications(data);
+          const members = await res.json();
+          const me = members.find(m => m.username === username);
+          if (me) {
+            setDbUserId(me.id); 
+          }
         }
       } catch (err) {
-        console.error("Failed to fetch notifications", err);
+        console.error("Error finding user ID:", err);
       }
     };
-    fetchNotifications();
-  }, [currentUser]);
+    
+    fetchRealId();
+  }, [username]);
+
+  const fetchNotifications = useCallback(async () => {
+    if (!dbUserId) return; 
+    try {
+      const res = await fetch(`http://localhost:5000/api/notifications/${dbUserId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setNotifications(data);
+      }
+    } catch (err) {
+      console.error("Fetch error:", err);
+    }
+  }, [dbUserId]);
+
+  useEffect(() => {
+    if (dbUserId) {
+      fetchNotifications();
+      const interval = setInterval(fetchNotifications, 5000);
+      return () => clearInterval(interval);
+    }
+  }, [dbUserId, fetchNotifications]);
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
@@ -35,9 +58,7 @@ export const NotificationProvider = ({ children }) => {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
     try {
       await fetch(`http://localhost:5000/api/notifications/${id}/read`, { method: 'PATCH' });
-    } catch (err) {
-      console.error("Error updating read status", err);
-    }
+    } catch (err) { console.error(err); }
   };
 
   const markAllAsRead = async () => {
@@ -45,13 +66,7 @@ export const NotificationProvider = ({ children }) => {
   };
 
   const addNotification = async (notification) => {
-    const newNotif = { 
-      ...notification, 
-      id: Date.now(), 
-      isRead: false, 
-      createdAt: new Date().toISOString() 
-    };
-    
+    const newNotif = { ...notification, id: Date.now(), isRead: false, createdAt: new Date().toISOString() };
     setNotifications(prev => [newNotif, ...prev]);
 
     try {
@@ -59,7 +74,7 @@ export const NotificationProvider = ({ children }) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: notification.user_id || currentUser, 
+          user_id: notification.user_id || dbUserId, 
           type: notification.type,
           title: notification.title,
           message: notification.message,
