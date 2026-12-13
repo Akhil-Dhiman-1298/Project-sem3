@@ -31,7 +31,7 @@ import { useTheme } from './ThemeContext';
 import { eventsReducer, initialEventsState } from './eventsReducer';
 import { NotificationProvider } from './NotificationContext';
 
-// 🔥 FIX 1: Added '/member/verification' to protected paths
+
 const PROTECTED_PATHS = ['/events', '/tasks', '/members', '/analytics', '/profile', '/member/dashboard', '/member/club', '/member/tasks', '/member/events', '/member/verification', '/admin'];
 const isProtectedPath = (p) => /^\/events\/\d+$/.test(p) || PROTECTED_PATHS.includes(p);
 
@@ -248,7 +248,7 @@ function AppContent() {
     );
   }
 
-  // 🔥 FIX 3: Updated the main fallback MemberSidebar to include Verification path
+
   return (
     <div className={darkMode ? "main-layout dark" : "main-layout"}>
       {!role ? (

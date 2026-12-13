@@ -470,7 +470,7 @@ app.patch('/api/events/:id', (req, res) => {
   res.json({ success: true });
 });
 
-// 🔥 FIXED ROUTE: Only shows 'pending' attendance for 'ongoing' events
+
 app.get('/api/core-member/pending-verifications', (req, res) => {
   const sql = `
     SELECT 
@@ -587,7 +587,8 @@ app.get('/api/users/:id/profile-stats', async (req, res) => {
       result.tasksCreated = await count("SELECT COUNT(*) AS c FROM tasks WHERE created_by = ? OR description LIKE '%Admin request:%'", [userId]);
       const [act] = await q.query("SELECT id, title, DATE_FORMAT(date, '%Y-%m-%d') AS event_date, 'organized' AS kind FROM events WHERE created_by = ? ORDER BY date DESC LIMIT 20", [userId]);
       result.activity = act;
-    } else {
+    } 
+    else {
       result.eventsJoined = await count("SELECT COUNT(*) AS c FROM event_participants WHERE user_id = ? AND attendance_status != 'rejected'", [userId]);
       result.eventsAttended = await count("SELECT COUNT(*) AS c FROM event_participants WHERE user_id = ? AND attendance_status = 'attended'", [userId]);
       result.tasksCompleted = await count("SELECT COUNT(*) AS c FROM tasks WHERE assigned_to = ? AND LOWER(status) = 'completed'", [userId]);
@@ -597,7 +598,8 @@ app.get('/api/users/:id/profile-stats', async (req, res) => {
       result.activity = act;
     }
     res.json(result);
-  } catch (err) {
+  } 
+  catch (err) {
     res.status(500).json({ error: err.message });
   }
 });

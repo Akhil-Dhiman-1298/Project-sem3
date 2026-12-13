@@ -53,9 +53,11 @@ function EventDetailPage({ eventId, onBack, role, currentMemberId, dispatch }) {
         const data = await res.json();
         setEvent(data);
       }
-    } catch (err) {
+    } 
+    catch (err) {
       console.error("Error fetching event:", err);
-    } finally {
+    } 
+    finally {
       setLoading(false);
     }
   }, [eventId]);
@@ -585,10 +587,12 @@ function EventDetailPage({ eventId, onBack, role, currentMemberId, dispatch }) {
                       });
                       setShowOtpModal(false);
                       fetchEventData(); 
-                    } catch (err) {
+                    } 
+                    catch (err) {
                       setOtpError("Failed to verify. Try again.");
                     }
-                  } else {
+                  } 
+                  else {
                     setOtpError("Invalid code. Please check the notification.");
                   }
                 }}
