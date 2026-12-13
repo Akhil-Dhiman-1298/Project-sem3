@@ -515,7 +515,7 @@ app.patch('/api/events/:id/verify-attendance', (req, res) => {
     WHERE ep.event_id = ? AND (u.member_id = ?)
   `;
   
-  db.query(sql, [id, numericId, numericId], (err) => {
+  db.query(sql, [id, numericId], (err) => {
     if (err) return res.status(500).json({ error: 'Database error' });
     res.json({ success: true });
   });
