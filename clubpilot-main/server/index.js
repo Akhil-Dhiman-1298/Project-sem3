@@ -136,7 +136,7 @@ app.patch('/api/members/:id/role', (req, res) => {
       return res.status(403).json({ error: 'Admin and Leader roles cannot be changed.' });
     }
 
-    const isCore = role === 'core-member' || username.toLowerCase().includes('member');
+    const isCore = role === 'core-member';
     
     nextMemberNo(isCore, userId, (err, memberId) => {
       if (err) return res.status(500).json({ error: err.message });
