@@ -188,7 +188,8 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
     try {
       await fetch(`http://localhost:5000/api/events/${id}`, { method: 'DELETE' });
       dispatch({ type: 'DELETE_EVENT', payload: id });
-    } catch (err) {
+    } 
+    catch (err) {
       showAlert('Delete failed', 'Error');
     }
   };
@@ -910,7 +911,6 @@ function EventPage({ role, events, dispatch, onEventClick, currentMemberId, goTo
           })}
         </div>
       ) : viewMode === 'reel' ? (
-        /* 🔥 INSTAGRAM REEL VIEW START 🔥 */
         <div className="reel-wrapper" ref={reelContainerRef}>
           
           <div className="reel-jump-container">

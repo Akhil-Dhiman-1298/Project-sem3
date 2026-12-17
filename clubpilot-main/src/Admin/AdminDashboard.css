@@ -6077,3 +6077,60 @@
 .admin-layout .admin-notification-wrapper {
   display: none !important;
 }
+
+/* ===== Admin Workflow: Light mode (Colors Only, No Layout Force) ===== */
+
+/* Page & Text Colors */
+.admin-workflow-page { color: #30264c !important; }
+.admin-workflow-page h1, .admin-workflow-page h2, .admin-workflow-page h3 { color: #201744 !important; }
+.admin-workflow-page p { color: #748096 !important; }
+.admin-workflow-page label { color: #51476d !important; }
+
+/* Card Backgrounds */
+.admin-workflow-page section {
+    background-color: #ffffff !important;
+    border: 1px solid #e8e2f7 !important;
+}
+.admin-workflow-page section div { border-bottom-color: #f0edf6 !important; }
+
+/* Table Backgrounds */
+.admin-workflow-page .admin-table th {
+    background-color: #f8f6fc !important;
+    color: #51476d !important;
+    border-bottom: 1px solid #e8e2f7 !important;
+}
+.admin-workflow-page .admin-table td {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #f0edf6 !important;
+}
+
+/* Stat Boxes (Events, Attended, Tasks) */
+.admin-workflow-page td:nth-child(2) > div > div {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+}
+.admin-workflow-page td:nth-child(2) strong { color: #0f172a !important; }
+
+/* Avatar Circle (Jo cut ho raha tha, ab inline style handle karega) */
+.admin-workflow-page .admin-table td:first-child > div > div:first-child {
+    background-color: #ede9fe !important;
+    color: #5b3df6 !important;
+}
+
+/* Dropdown */
+.admin-workflow-page .admin-table select {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+}
+.admin-workflow-page .admin-table select[style*="rgb(243, 232, 255)"] {
+    background-color: #f3e8ff !important;
+    color: #5b3df6 !important;
+}
+
+/* Inputs */
+.admin-workflow-page input, .admin-workflow-page textarea {
+    background-color: #ffffff !important;
+    color: #30264c !important;
+    border: 1px solid #e2deed !important;
+}

@@ -70,7 +70,7 @@ app.post('/api/login', (req, res) => {
 
 app.post('/api/signup', (req, res) => {
   const { username, password, email, phone, role, bio, location } = req.body;
-  const isCore = role === 'core-member' || username.toLowerCase().includes('member');
+  const isCore = role === 'core-member';
   
   nextMemberNo(isCore, 0, (err, memberId) => {
     if (err) return res.status(500).json({ error: 'Database error' });
@@ -136,8 +136,7 @@ app.patch('/api/members/:id/role', (req, res) => {
       return res.status(403).json({ error: 'Admin and Leader roles cannot be changed.' });
     }
 
-    const isCore = role === 'core-member' || username.toLowerCase().includes('member');
-    
+    const isCore = role === 'core-member';
     nextMemberNo(isCore, userId, (err, memberId) => {
       if (err) return res.status(500).json({ error: err.message });
       
@@ -259,7 +258,6 @@ app.get('/api/notifications/:userId', (req, res) => {
   }
 
   const sql = 'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC';
-  
   db.query(sql, [userId], (err, results) => {
     if (err) {
       console.error("Fetch Notifications Error:", err);
@@ -276,7 +274,6 @@ app.get('/api/notifications/:userId', (req, res) => {
       isRead: n.is_read === 1 || n.is_read === true,
       createdAt: n.created_at
     }));
-    
     res.json(formatted);
   });
 });
@@ -512,10 +509,10 @@ app.patch('/api/events/:id/verify-attendance', (req, res) => {
     UPDATE event_participants ep 
     JOIN users u ON u.id = ep.user_id 
     SET ep.verified_by_core_member = 1 
-    WHERE ep.event_id = ? AND (u.member_id = ? OR u.id = ?)
+    WHERE ep.event_id = ? AND (u.member_id = ?)
   `;
   
-  db.query(sql, [id, numericId, numericId], (err) => {
+  db.query(sql, [id, numericId], (err) => {
     if (err) return res.status(500).json({ error: 'Database error' });
     res.json({ success: true });
   });
