@@ -137,7 +137,6 @@ app.patch('/api/members/:id/role', (req, res) => {
     }
 
     const isCore = role === 'core-member';
-    
     nextMemberNo(isCore, userId, (err, memberId) => {
       if (err) return res.status(500).json({ error: err.message });
       
@@ -259,7 +258,6 @@ app.get('/api/notifications/:userId', (req, res) => {
   }
 
   const sql = 'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC';
-  
   db.query(sql, [userId], (err, results) => {
     if (err) {
       console.error("Fetch Notifications Error:", err);
@@ -276,7 +274,6 @@ app.get('/api/notifications/:userId', (req, res) => {
       isRead: n.is_read === 1 || n.is_read === true,
       createdAt: n.created_at
     }));
-    
     res.json(formatted);
   });
 });

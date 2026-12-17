@@ -72,7 +72,8 @@ function AppContent() {
       if (!res.ok) throw new Error("Failed to fetch");
       const data = await res.json();
       if (Array.isArray(data)) dispatch({ type: 'SET_EVENTS', payload: data });
-    } catch (err) {
+    } 
+    catch (err) {
       console.error("🔥 FETCH ERROR:", err.message);
     }
   };
@@ -196,7 +197,7 @@ function AppContent() {
     );
   }
 
-  // 🔥 FIX 2: Added '/member/verification' and mapped the 'verification' tab correctly
+
   if (['/member/dashboard', '/member/club', '/member/tasks', '/member/events', '/member/verification'].includes(path)) {
     
     let tab = 'hub';
